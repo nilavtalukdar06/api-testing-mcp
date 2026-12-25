@@ -7,9 +7,10 @@ def create_server() -> FastMCP:
     mcp = FastMCP(
         name="api-testing-mcp",
         instructions=(
-            "Register backend APIs and manage their environments. "
-            "Use list_apis to find API IDs and get_api_details to find "
-            "environment IDs."
+            "Register backend APIs, manage their environments and explore "
+            "their endpoints. Use list_apis to find API IDs, get_api_details "
+            "to find environment IDs, and discover_api before the endpoint "
+            "tools."
         ),
     )
     register_tools(mcp)
