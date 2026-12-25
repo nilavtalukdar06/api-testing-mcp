@@ -5,7 +5,8 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
+from fastmcp.exceptions import ToolError
 
 from .db import DB_PATH
 
@@ -29,7 +30,10 @@ def _load_or_create_key() -> bytes:
 
 @lru_cache(maxsize=1)
 def _cipher() -> Fernet:
-    return Fernet(_load_or_create_key())
+    try:
+        return Fernet(_load_or_create_key())
+    except ValueError as error:
+        raise ToolError(f"The encryption key is not valid. {error}") from error
 
 
 def encrypt_value(value: str) -> str:
@@ -37,4 +41,11 @@ def encrypt_value(value: str) -> str:
 
 
 def decrypt_value(token: str) -> str:
-    return _cipher().decrypt(token.encode()).decode()
+    try:
+        return _cipher().decrypt(token.encode()).decode()
+    except InvalidToken as error:
+        raise ToolError(
+            "This value was stored with a different encryption key. Restore the "
+            f"old {KEY_PATH.name} file or {KEY_ENV_VAR}, or set the environment's "
+            "auth and variables again"
+        ) from error

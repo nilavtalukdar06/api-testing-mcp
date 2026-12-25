@@ -17,5 +17,8 @@ wheels/
 # Encryption key for stored environment variables
 .secret.key
 
+# Held by running servers
+.server.lock
+
 # Generated reports and exports
 reports/

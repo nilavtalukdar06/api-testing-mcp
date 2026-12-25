@@ -24,4 +24,5 @@ def server(root: str) -> StdioTransport:
         env={"PATH": os.environ["PATH"], "API_TESTING_MCP_DATA_DIR": root},
         cwd=root,
         log_file=pathlib.Path(root, "server.log"),
+        keep_alive=False,  # As real clients do, end the server on disconnect.
     )

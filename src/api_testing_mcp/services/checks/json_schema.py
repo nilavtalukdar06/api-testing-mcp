@@ -8,7 +8,7 @@ from typing import Any
 
 import referencing
 from fastmcp.exceptions import ToolError
-from jsonschema import Draft4Validator, Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema import exceptions as schema_exceptions
 from jsonschema.protocols import Validator
 from jsonschema.validators import validator_for

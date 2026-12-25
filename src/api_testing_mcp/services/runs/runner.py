@@ -7,19 +7,49 @@ for a run started by another server process.
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import select, update
 
-from ...db import get_session
+from ...db import DATA_DIR, get_session
 from ...models import TestExecution
 from .plan import PlannedCase, RunPlan
 from .step import record_skipped, run_step
 
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+
 logger = logging.getLogger(__name__)
 _threads: dict[uuid.UUID, threading.Thread] = {}
+
+
+def cancel_abandoned_runs() -> None:
+    """Cancel runs whose server exited before they finished.
+
+    Every server holds a shared lock until it exits, so getting an exclusive one
+    proves that no other server is alive to be working on a run.
+    """
+    if fcntl is None:
+        return
+    # Left open on purpose: the lock lasts as long as the process.
+    lock = os.open(DATA_DIR / ".server.lock", os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        pass
+    else:
+        with get_session() as session:
+            session.execute(
+                update(TestExecution)
+                .where(TestExecution.status.in_(("pending", "running")))
+                .values(status="cancelled", completed_at=utc_now())
+            )
+    fcntl.flock(lock, fcntl.LOCK_SH)
 
 
 def utc_now() -> datetime:

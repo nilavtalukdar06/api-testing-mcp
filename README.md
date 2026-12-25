@@ -81,6 +81,8 @@ or `cleanup`.
 - Cleanup cases run last, even after a failure or a stop. They can use all
   extracted values.
 - Tests do not see each other's values.
+- If the server itself exits during a run, cleanup does not happen. The run is
+  marked as cancelled the next time a server starts with no other one open.
 - A setup case that logs in needs `use_auth: false` if the environment's auth
   uses the token it fetches.
 
