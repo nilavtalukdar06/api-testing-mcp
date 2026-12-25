@@ -6,16 +6,19 @@ failures, and compares runs to find regressions.
 
 ## Setup
 
-Requires Python 3.15 and [uv](https://docs.astral.sh/uv/).
+Requires [Rust](https://rustup.rs) 1.89 or newer.
 
 ```sh
-uv sync
+cargo build --release
 ```
+
+This makes one program, `target/release/api-testing-mcp`. It needs nothing else
+to run.
 
 The server talks over stdio, so the MCP client starts it. For Claude Code:
 
 ```sh
-claude mcp add api-testing -- uv --directory /path/to/api-testing-mcp run api-testing-mcp
+claude mcp add api-testing -- /path/to/api-testing-mcp/target/release/api-testing-mcp
 ```
 
 For clients configured with JSON:
@@ -24,8 +27,7 @@ For clients configured with JSON:
 {
   "mcpServers": {
     "api-testing": {
-      "command": "uv",
-      "args": ["--directory", "/path/to/api-testing-mcp", "run", "api-testing-mcp"]
+      "command": "/path/to/api-testing-mcp/target/release/api-testing-mcp"
     }
   }
 }
@@ -33,10 +35,12 @@ For clients configured with JSON:
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `API_TESTING_MCP_DATA_DIR` | Folder for the database, encryption key and reports | The project folder |
+| `API_TESTING_MCP_DATA_DIR` | Folder for the database, encryption key and reports | The project folder it was built in, or the system's place for application data if that folder is gone |
 | `API_TESTING_MCP_SECRET_KEY` | Fernet key that encrypts stored variables | Created in `.secret.key` |
 
 Keep `.secret.key`: without it, stored credentials cannot be read.
+
+Data folders from the earlier version of this server keep working.
 
 ## A typical session
 
@@ -93,6 +97,8 @@ to the environment's own server.
 ## Limits
 
 - Multipart file uploads are not supported.
+- YAML documents are read as YAML 1.2, so an unquoted `no` or `on` is text.
+- Whole numbers beyond 64 bits may lose precision.
 - REST APIs over HTTP only: no GraphQL support, load testing or scheduled runs.
 - OAuth works with client credentials only. For sign-in pages, get a token first
   or log in from a setup case.
@@ -100,27 +106,31 @@ to the environment's own server.
 ## Development
 
 ```sh
-uv run pytest
+cargo test
+cargo test --test e2e
+cargo fmt && cargo clippy --all-targets
 ```
 
-The tests start the real server against local mock APIs and use a temporary data
-folder. If [Newman](https://github.com/postmanlabs/newman) is on the `PATH`, an
-exported Postman collection is run too.
+The end-to-end tests start the server against local mock APIs, each with a
+temporary data folder. If [Newman](https://github.com/postmanlabs/newman) is on
+the `PATH`, an exported Postman collection is run too.
 
 ```
-src/api_testing_mcp/
+src/
   tools/       MCP tools, one module per area
   services/    The logic behind them
   schemas/     Inputs and results
-  models.py    Database tables
-  migrations/  Database changes
+  models.rs    Database tables
+  db.rs        The database and its upgrades
+migrations/    Database changes
+tests/e2e/     End-to-end tests, one module per area
+tests/data/    The agreed list of tools and database schema
 ```
 
-After changing `models.py`, create a migration and review it:
+After changing a tool on purpose, update the agreed list with
+`UPDATE_TOOLS=1 cargo test --test e2e tools` and review the difference.
 
-```sh
-uv run alembic revision --autogenerate -m "what changed"
-```
-
-The server applies migrations when it starts. It first copies an existing
-database to `app.before-<revision>.db`.
+To change the database, add an SQL file to `migrations/`, list it in
+`MIGRATIONS` in `src/db.rs`, and update `src/models.rs` and
+`tests/data/schema.sql`. The server applies migrations when it starts. It first
+copies an existing database to `app.before-<version>.db`.

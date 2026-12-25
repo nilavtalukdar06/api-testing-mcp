@@ -1,0 +1,3 @@
+ALTER TABLE test_cases ADD COLUMN phase VARCHAR DEFAULT 'test' NOT NULL;
+
+DROP TABLE examples;

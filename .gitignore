@@ -1,24 +1,12 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+/target/
 
-# Virtual environments
-.venv
 .env
 
-# SQLite database
 *.db
 *.db-*
 
-# Encryption key for stored environment variables
 .secret.key
 
-# Held by running servers
 .server.lock
 
-# Generated reports and exports
 reports/
