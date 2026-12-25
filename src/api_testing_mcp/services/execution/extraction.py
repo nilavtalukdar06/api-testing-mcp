@@ -26,7 +26,7 @@ SENSITIVE_NAME = re.compile(
 )
 
 
-def _segments(path: str) -> list[str | int]:
+def path_segments(path: str) -> list[str | int]:
     segments: list[str | int] = []
     position = 0
     while position < len(path):
@@ -43,7 +43,7 @@ def _segments(path: str) -> list[str | int]:
 
 
 def walk_path(node: Any, path: str) -> Any:
-    for segment in _segments(path):
+    for segment in path_segments(path):
         if isinstance(node, dict) and str(segment) in node:
             node = node[str(segment)]
         elif isinstance(node, list) and str(segment).isdigit() and int(segment) < len(node):

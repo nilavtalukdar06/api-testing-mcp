@@ -6,6 +6,7 @@ from . import (
     discovery,
     environments,
     execution,
+    export,
     runs,
     testing,
     validation,
@@ -21,3 +22,4 @@ def register_tools(mcp: FastMCP) -> None:
     runs.register(mcp)
     validation.register(mcp)
     analysis.register(mcp)
+    export.register(mcp)

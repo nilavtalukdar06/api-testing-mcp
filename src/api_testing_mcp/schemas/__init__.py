@@ -44,6 +44,15 @@ from .execution import (
     Params,
     RequestSpec,
 )
+from .export import (
+    Counts,
+    ExportedFile,
+    PostmanExport,
+    ResponseTimes,
+    ResultsExport,
+    SlowRequest,
+    TestSummary,
+)
 from .testing import (
     AssertionSpec,
     GeneratedTests,
@@ -82,6 +91,13 @@ __all__ = [
     "SchemaValidationResult",
     "Violation",
     "AssertionSpec",
+    "Counts",
+    "ExportedFile",
+    "PostmanExport",
+    "ResponseTimes",
+    "ResultsExport",
+    "SlowRequest",
+    "TestSummary",
     "CaseResult",
     "StepOutcome",
     "TestCaseSummary",

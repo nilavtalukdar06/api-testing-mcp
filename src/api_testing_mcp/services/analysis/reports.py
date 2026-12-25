@@ -7,19 +7,16 @@ import re
 import uuid
 from xml.etree import ElementTree
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ...db import DB_PATH
-from ...models import ExecutionArtifact, TestExecution
+from ...models import TestExecution
 from ...schemas import FailureAnalysis, TestReport
+from ..export.files import record_artifact, write_file
 from ..runs.results import get_execution
 from .evidence import CaseEvidence, case_evidence
 from .failures import analyze, evidence_text
 from .regressions import stored_regressions
 
-REPORTS_DIR = DB_PATH.parent / "reports"
-MAX_RETURNED = 20_000
 # format -> (artifact type, file extension)
 FORMATS = {"markdown": ("report", "md"), "junit": ("junit", "xml"), "json": ("json", "json")}
 
@@ -81,7 +78,7 @@ def _xml_safe(text: str) -> str:
     return re.sub(r"[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]", "?", text)
 
 
-def _junit(execution: TestExecution, cases: list[CaseEvidence]) -> str:
+def junit_xml(execution: TestExecution, cases: list[CaseEvidence]) -> str:
     suite = ElementTree.Element(
         "testsuite",
         name=_xml_safe(execution.suite.name),
@@ -136,33 +133,13 @@ def generate_report(
     analysis = analyze(session, execution_id)
     cases = case_evidence(session, execution_id)
     if report_format == "junit":
-        content = _junit(execution, cases)
+        content = junit_xml(execution, cases)
     elif report_format == "json":
         content = _json(analysis, cases)
     else:
         content = _markdown(session, execution, analysis, cases)
 
     artifact_type, extension = FORMATS[report_format]
-    REPORTS_DIR.mkdir(exist_ok=True)
-    path = REPORTS_DIR / f"{execution.id}.{extension}"
-    path.write_text(content, encoding="utf-8")
-
-    artifact = session.scalar(
-        select(ExecutionArtifact).where(
-            ExecutionArtifact.execution_id == execution.id,
-            ExecutionArtifact.artifact_type == artifact_type,
-        )
-    )
-    if artifact is None:
-        artifact = ExecutionArtifact(execution_id=execution.id, artifact_type=artifact_type)
-        session.add(artifact)
-    artifact.storage_path = str(path)
-    artifact.extra_metadata = {"execution_status": execution.status}
-
-    return TestReport(
-        execution_id=execution.id,
-        format=report_format,
-        path=str(path),
-        content=content[:MAX_RETURNED],
-        content_truncated=len(content) > MAX_RETURNED,
-    )
+    written = write_file(f"{execution.id}.{extension}", content)
+    record_artifact(session, execution.id, artifact_type, written["path"])
+    return TestReport(execution_id=execution.id, format=report_format, **written)

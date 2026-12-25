@@ -222,7 +222,7 @@ def analyze(session: Session, execution_id: uuid.UUID) -> FailureAnalysis:
     )
 
 
-def _step_detail(result: StepResult) -> StepDetail:
+def step_detail(result: StepResult) -> StepDetail:
     return StepDetail(
         name=result.test_step.name,
         status=result.status,
@@ -297,6 +297,6 @@ def failure_details(session: Session, test_case_id: uuid.UUID) -> FailureDetails
         likely_api_defect=cause.likely_api_defect,
         explanation=cause.explanation,
         next_step=cause.next_step,
-        steps=[_step_detail(r) for r in evidence.results],
+        steps=[step_detail(r) for r in evidence.results],
         history=history[:HISTORY_LENGTH],
     )

@@ -16,5 +16,5 @@ wheels/
 # Encryption key for stored environment variables
 .secret.key
 
-# Generated test reports
+# Generated reports and exports
 reports/
