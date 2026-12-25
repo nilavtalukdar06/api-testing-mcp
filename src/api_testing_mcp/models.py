@@ -169,6 +169,21 @@ class AuthProfile(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     configuration: Mapped[dict[str, Any]] = mapped_column(JSONColumn)
     api: Mapped[Api] = relationship(back_populates="auth_profiles")
     environment: Mapped[Environment] = relationship()
+class RequestExecution(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
+    """A one-off HTTP request, outside any test suite."""
+
+    __tablename__ = "request_executions"
+    api_id: Mapped[uuid.UUID | None] = mapped_column(_fk("apis.id"), index=True)
+    environment_id: Mapped[uuid.UUID | None] = mapped_column(
+        _fk("environments.id", "SET NULL"), index=True
+    )
+    method: Mapped[str] = mapped_column(String)
+    url: Mapped[str] = mapped_column(Text)
+    status_code: Mapped[int | None]
+    duration_ms: Mapped[int | None]
+    error_message: Mapped[str | None] = mapped_column(Text)
+    # Headers and bodies may carry tokens, so they are encrypted at rest.
+    payload_encrypted: Mapped[str] = mapped_column(Text)
 class TestSuite(UUIDPrimaryKeyMixin, CreatedAtMixin, UpdatedAtMixin, Base):
     __tablename__ = "test_suites"
     api_id: Mapped[uuid.UUID] = mapped_column(_fk("apis.id"), index=True)

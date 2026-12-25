@@ -11,10 +11,26 @@ from .discovery import (
     ResponseInfo,
 )
 from .environment import EnvironmentInfo, VariableInfo
+from .execution import (
+    AuthConfigured,
+    BatchItem,
+    EnvironmentVariables,
+    ExecutionDetails,
+    ExecutionResult,
+    Params,
+    RequestSpec,
+)
 
 __all__ = [
     "ApiDetails",
     "ApiSummary",
+    "AuthConfigured",
+    "BatchItem",
+    "EnvironmentVariables",
+    "ExecutionDetails",
+    "ExecutionResult",
+    "Params",
+    "RequestSpec",
     "DiscoveryResult",
     "EndpointChanges",
     "EndpointDetails",

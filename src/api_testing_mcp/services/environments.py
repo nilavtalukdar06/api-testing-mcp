@@ -27,6 +27,34 @@ def _build_variables(variables: dict[str, str]) -> list[EnvironmentVariable]:
     ]
 
 
+def upsert_variables(
+    environment: Environment, variables: dict[str, str], secret: dict[str, bool]
+) -> None:
+    """Add or overwrite variables; `secret` says which values to redact."""
+    existing = {variable.key: variable for variable in environment.variables}
+    for new in _build_variables(variables):
+        new.is_secret = secret[new.key]
+        if current := existing.get(new.key):
+            current.value_encrypted = new.value_encrypted
+            current.is_secret = new.is_secret
+        else:
+            environment.variables.append(new)
+
+
+def ensure_active_environment(session: Session, api: Api) -> Environment:
+    """Variables and auth live on environments, so create one if there is none."""
+    if api.default_environment is None:
+        environment = next(
+            (e for e in api.environments if e.name == "default"), None
+        ) or Environment(name="default", base_url=api.base_url)
+        if environment not in api.environments:
+            api.environments.append(environment)
+        session.flush()
+        _activate(api, environment)
+        session.flush()
+    return api.default_environment
+
+
 def _activate(api: Api, environment: Environment) -> None:
     """Make `environment` the only active environment of `api`."""
     for other in api.environments:
