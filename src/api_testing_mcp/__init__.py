@@ -1,2 +1,7 @@
+from .db import get_session, init_db
+from .models import Example
+
+
 def main() -> None:
-    print("Hello from api-testing-mcp!")
+    init_db()
+    print("Hello from api-testing-mcp! Database initialized.")
