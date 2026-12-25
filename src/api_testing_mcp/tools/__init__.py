@@ -1,6 +1,15 @@
 from fastmcp import FastMCP
 
-from . import apis, discovery, environments, execution, runs, testing, validation
+from . import (
+    analysis,
+    apis,
+    discovery,
+    environments,
+    execution,
+    runs,
+    testing,
+    validation,
+)
 
 
 def register_tools(mcp: FastMCP) -> None:
@@ -11,3 +20,4 @@ def register_tools(mcp: FastMCP) -> None:
     testing.register(mcp)
     runs.register(mcp)
     validation.register(mcp)
+    analysis.register(mcp)

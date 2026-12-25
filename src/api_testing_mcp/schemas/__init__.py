@@ -1,4 +1,18 @@
 from .api import ApiDetails, ApiSummary, UnregisteredApi
+from .analysis import (
+    AssertionDetail,
+    BaselineCreated,
+    BaselineSummary,
+    FailedCaseRef,
+    FailureAnalysis,
+    FailureCategory,
+    FailureDetails,
+    HistoryEntry,
+    Regression,
+    RegressionReport,
+    StepDetail,
+    TestReport,
+)
 from .checks import (
     AssertionReport,
     AssertionResultInfo,
@@ -46,7 +60,19 @@ from .runs import AssertionFailure, CaseResult, StepOutcome, TestRunResult
 __all__ = [
     "ApiDetails",
     "ApiSummary",
+    "AssertionDetail",
     "AssertionFailure",
+    "BaselineCreated",
+    "BaselineSummary",
+    "FailedCaseRef",
+    "FailureAnalysis",
+    "FailureCategory",
+    "FailureDetails",
+    "HistoryEntry",
+    "Regression",
+    "RegressionReport",
+    "StepDetail",
+    "TestReport",
     "AssertionReport",
     "AssertionResultInfo",
     "ComparisonResult",

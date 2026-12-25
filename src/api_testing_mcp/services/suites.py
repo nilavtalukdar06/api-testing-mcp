@@ -10,7 +10,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from ..models import Assertion, Endpoint, TestCase, TestStep, TestSuite
-from ..schemas import TestCaseSpec, TestCaseSummary, TestSuiteSummary
+from ..schemas import (
+    BaselineSummary,
+    TestCaseSpec,
+    TestCaseSummary,
+    TestSuiteSummary,
+)
 from .apis import get_api
 from .validation import require_name
 
@@ -97,6 +102,15 @@ def _summarize(suite: TestSuite) -> TestSuiteSummary:
                 step_count=len(case.steps),
             )
             for case in suite.test_cases
+        ],
+        baselines=[
+            BaselineSummary(
+                baseline_id=baseline.id,
+                name=baseline.name,
+                execution_id=baseline.execution_id,
+                created_at=baseline.created_at,
+            )
+            for baseline in sorted(suite.baselines, key=lambda b: b.created_at)
         ],
         created_at=suite.created_at,
     )

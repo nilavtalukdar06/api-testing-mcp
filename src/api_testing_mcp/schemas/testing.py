@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .analysis import BaselineSummary
 from .execution import Params
 
 TestType = Literal["happy_path", "edge_case", "security"]
@@ -99,4 +100,5 @@ class TestSuiteSummary(BaseModel):
     step_count: int
     test_types: dict[str, int]
     test_cases: list[TestCaseSummary]
+    baselines: list[BaselineSummary]
     created_at: datetime
