@@ -25,20 +25,22 @@ class Outcome:
     error: str | None = None
 
 
-def send_request(prepared: PreparedRequest) -> Outcome:
+def send_request(
+    prepared: PreparedRequest, timeout: float = TIMEOUT_SECONDS
+) -> Outcome:
     """Send once. Redirects are returned, not followed, so that credentials
     are never forwarded to another server."""
     outcome = Outcome()
     started = None
     try:
         if prepared.oauth2 is not None:
-            token = fetch_oauth2_token(prepared.oauth2, TIMEOUT_SECONDS)
+            token = fetch_oauth2_token(prepared.oauth2, timeout)
             prepared.headers["Authorization"] = f"Bearer {token}"
             prepared.secrets.add(token)
 
         started = time.perf_counter()
         with (
-            httpx2.Client(timeout=TIMEOUT_SECONDS, follow_redirects=False) as client,
+            httpx2.Client(timeout=timeout, follow_redirects=False) as client,
             client.stream(
                 prepared.method,
                 prepared.url,
@@ -54,7 +56,7 @@ def send_request(prepared: PreparedRequest) -> Outcome:
                 body.extend(chunk)
                 # The client timeout is per read; this bounds endless streams.
                 if len(body) > MAX_BODY_BYTES or (
-                    time.perf_counter() - started > TIMEOUT_SECONDS
+                    time.perf_counter() - started > timeout
                 ):
                     outcome.truncated = True
                     break

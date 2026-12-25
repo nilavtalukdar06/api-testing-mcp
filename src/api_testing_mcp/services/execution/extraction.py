@@ -42,7 +42,7 @@ def _segments(path: str) -> list[str | int]:
     return segments
 
 
-def _walk(node: Any, path: str) -> Any:
+def walk_path(node: Any, path: str) -> Any:
     for segment in _segments(path):
         if isinstance(node, dict) and str(segment) in node:
             node = node[str(segment)]
@@ -68,7 +68,7 @@ def extract_value(expression: str, status: int | None, response: dict) -> str:
         values = response[source]
         if source == "headers":  # Header names are case-insensitive.
             rest = rest.lower()
-        value = _walk(values, rest)
+        value = walk_path(values, rest)
     else:
         if response["truncated"]:
             raise ToolError("the response body was truncated")
@@ -78,7 +78,7 @@ def extract_value(expression: str, status: int | None, response: dict) -> str:
             if rest:
                 raise ToolError("the response body is not JSON") from None
             document = response["body"]
-        value = _walk(document, rest)
+        value = walk_path(document, rest)
 
     if value is None:
         raise ToolError("the value is missing or null")

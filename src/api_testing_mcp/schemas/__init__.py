@@ -27,14 +27,21 @@ from .testing import (
     StepSpec,
     TestCaseDraft,
     TestCaseSpec,
+    TestCaseSummary,
     TestSuiteSummary,
     TestType,
 )
+from .runs import AssertionFailure, CaseResult, StepOutcome, TestRunResult
 
 __all__ = [
     "ApiDetails",
     "ApiSummary",
+    "AssertionFailure",
     "AssertionSpec",
+    "CaseResult",
+    "StepOutcome",
+    "TestCaseSummary",
+    "TestRunResult",
     "GeneratedTests",
     "RequestTemplate",
     "StepSpec",

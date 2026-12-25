@@ -82,6 +82,14 @@ class GeneratedTests(BaseModel):
     notes: list[str]
 
 
+class TestCaseSummary(BaseModel):
+    test_case_id: uuid.UUID
+    name: str
+    test_type: str
+    priority: str
+    step_count: int
+
+
 class TestSuiteSummary(BaseModel):
     suite_id: uuid.UUID
     api_id: uuid.UUID
@@ -90,4 +98,5 @@ class TestSuiteSummary(BaseModel):
     test_case_count: int
     step_count: int
     test_types: dict[str, int]
+    test_cases: list[TestCaseSummary]
     created_at: datetime

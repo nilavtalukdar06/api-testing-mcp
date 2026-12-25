@@ -99,6 +99,8 @@ def _score(text: str, context: EndpointContext) -> int:
         aliases = {"login", "signin", "auth", "token", "session"} if verb in LOGIN_WORDS else {"register", "signup"}
         if aliases & (set(resources) | described):
             score += 6
+        elif verb not in LOGIN_WORDS and {"user", "account"} & set(resources):
+            score += 2  # "sign up" often means creating a user.
     if not score:
         return 0
     if resources and resources[-1] in nouns:

@@ -98,7 +98,15 @@ def _encode_body(body: Any, headers: dict[str, str]) -> bytes | None:
     return json.dumps(body).encode()
 
 
-def prepare_request(session: Session, spec: RequestSpec) -> PreparedRequest:
+def prepare_request(
+    session: Session,
+    spec: RequestSpec,
+    *,
+    environment: Environment | None = None,
+    overrides: dict[str, str] | None = None,
+) -> PreparedRequest:
+    """`environment` replaces the API's active one; `overrides` are variables
+    that take priority over the environment's."""
     method = spec.method.strip().upper()
     if not METHOD.fullmatch(method):
         raise ToolError(f"Invalid HTTP method {spec.method!r}")
@@ -107,15 +115,16 @@ def prepare_request(session: Session, spec: RequestSpec) -> PreparedRequest:
     headers = dict(spec.headers or {})
     params = dict(spec.params or {})
     body = spec.body
-    api = environment = None
+    api = None
     variables: dict[str, str] = {}
     secrets: set[str] = set()
 
     if spec.api_id is not None:
         api = get_api(session, spec.api_id)
-        environment = api.default_environment
+        environment = environment or api.default_environment
         if environment is not None:
             variables, secrets = environment_variables(environment)
+        variables |= overrides or {}
         url = substitute(url, variables)
         headers = substitute(headers, variables)
         params = substitute(params, variables)
