@@ -20,10 +20,28 @@ from .execution import (
     Params,
     RequestSpec,
 )
+from .testing import (
+    AssertionSpec,
+    GeneratedTests,
+    RequestTemplate,
+    StepSpec,
+    TestCaseDraft,
+    TestCaseSpec,
+    TestSuiteSummary,
+    TestType,
+)
 
 __all__ = [
     "ApiDetails",
     "ApiSummary",
+    "AssertionSpec",
+    "GeneratedTests",
+    "RequestTemplate",
+    "StepSpec",
+    "TestCaseDraft",
+    "TestCaseSpec",
+    "TestSuiteSummary",
+    "TestType",
     "AuthConfigured",
     "BatchItem",
     "EnvironmentVariables",

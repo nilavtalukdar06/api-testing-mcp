@@ -51,6 +51,7 @@ def list_endpoints(
         offset=filters.offset,
         endpoints=[
             EndpointSummary(
+                endpoint_id=e.id,
                 method=e.method,
                 path=e.path,
                 operation_id=e.operation_id,
@@ -92,6 +93,13 @@ def inspect_endpoint(
     session: Session, api_id: uuid.UUID, method: str, path: str
 ) -> EndpointDetails:
     document, operation = _find(session, api_id, method, path)
+    endpoint_id = session.scalar(
+        select(Endpoint.id).where(
+            Endpoint.api_spec_id == require_spec(session, api_id).id,
+            Endpoint.method == operation.method,
+            Endpoint.path == operation.path,
+        )
+    )
     request = operation.request_schema
     body = request["body"]
     schemes = security_schemes(document)
@@ -102,6 +110,7 @@ def inspect_endpoint(
         for name in requirement
     }
     return EndpointDetails(
+        endpoint_id=endpoint_id,
         method=operation.method,
         path=operation.path,
         operation_id=operation.operation_id,

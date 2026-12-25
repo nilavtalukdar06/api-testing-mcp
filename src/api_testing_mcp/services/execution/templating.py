@@ -1,13 +1,18 @@
-"""`{{variable}}` substitution."""
+"""`{{variable}}` substitution.
+
+Variables are strings. A value that is exactly `{{variable|json}}` is replaced
+by the parsed value instead, so that numbers and booleans keep their type.
+"""
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
 from fastmcp.exceptions import ToolError
 
-PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_.-]*)\s*\}\}")
+PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_.-]*)\s*(\|\s*json\s*)?\}\}")
 
 
 def substitute(value: Any, variables: dict[str, str]) -> Any:
@@ -20,6 +25,12 @@ def substitute(value: Any, variables: dict[str, str]) -> Any:
                 raise ToolError(f"Unknown variable {{{{{name}}}}}")
             return variables[name]
 
+        if (whole := PLACEHOLDER.fullmatch(value)) and whole[2]:
+            text = lookup(whole)
+            try:
+                return json.loads(text)
+            except ValueError:
+                return text
         return PLACEHOLDER.sub(lookup, value)
     if isinstance(value, dict):
         return {

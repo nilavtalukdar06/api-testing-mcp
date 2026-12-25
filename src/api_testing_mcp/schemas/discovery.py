@@ -39,6 +39,7 @@ class EndpointFilters(BaseModel):
 
 
 class EndpointSummary(BaseModel):
+    endpoint_id: uuid.UUID
     method: str
     path: str
     operation_id: str | None
@@ -68,6 +69,7 @@ class ResponseInfo(BaseModel):
 
 
 class EndpointDetails(BaseModel):
+    endpoint_id: uuid.UUID
     method: str
     path: str
     operation_id: str | None
