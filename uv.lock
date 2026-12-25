@@ -44,6 +44,7 @@ name = "api-testing-mcp"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "cryptography" },
     { name = "fastmcp" },
     { name = "pydantic" },
     { name = "sqlalchemy" },
@@ -51,6 +52,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cryptography", specifier = ">=51.0.1" },
     { name = "fastmcp", specifier = ">=4.2.11" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "sqlalchemy", specifier = ">=2.1.10" },

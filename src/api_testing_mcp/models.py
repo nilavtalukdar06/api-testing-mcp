@@ -68,6 +68,8 @@ class Api(UUIDPrimaryKeyMixin, CreatedAtMixin, UpdatedAtMixin, Base):
     )
     name: Mapped[str] = mapped_column(String)
     description: Mapped[str | None] = mapped_column(Text)
+    base_url: Mapped[str] = mapped_column(Text)
+    spec_url: Mapped[str | None] = mapped_column(Text)
     default_environment_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey(
             "environments.id",
