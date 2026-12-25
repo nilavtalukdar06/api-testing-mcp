@@ -13,7 +13,7 @@ from ..execution.extraction import walk_path
 from ..execution.send import Outcome
 
 _MISSING = object()
-FIELD_ROOT = re.compile(r"(status|headers|body)(?=$|\.|\[)")
+FIELD_ROOT = re.compile(r"(status|headers|body|duration_ms)(?=$|\.|\[)")
 
 
 @dataclass(frozen=True)
@@ -34,10 +34,12 @@ def _resolve(field: str, outcome: Outcome) -> Any:
     """The value a field names, or _MISSING."""
     root = FIELD_ROOT.match(field)
     if not root:
-        raise ToolError("field must start with status, headers or body")
+        raise ToolError("field must start with status, headers, body or duration_ms")
     source, path = root[1], field[root.end() :]
     if source == "status":
         node: Any = outcome.status_code
+    elif source == "duration_ms":
+        node = outcome.duration_ms
     elif source == "headers":  # Header names are case-insensitive.
         node, path = outcome.headers, path.lower()
     else:

@@ -41,7 +41,7 @@ def _sensitive_values(node: Any) -> set[str]:
     return found
 
 
-def _shorten(value: Any, limit: int) -> Any:
+def shorten(value: Any, limit: int) -> Any:
     text = value if isinstance(value, str) else json.dumps(value)
     return value if len(text) <= limit else f"{text[:limit]}... (truncated)"
 
@@ -154,7 +154,7 @@ def _record(
         result.response_data = {
             "headers": redact(mask_headers(outcome.headers, ["set-cookie"]), secrets),
             "cookies": dict.fromkeys(outcome.cookies, MASK),
-            "body": _shorten(redact(body, secrets), MAX_STORED_BODY),
+            "body": shorten(redact(body, secrets), MAX_STORED_BODY),
         }
         result.actual_status_code = outcome.status_code
         result.duration_ms = outcome.duration_ms
@@ -163,7 +163,7 @@ def _record(
         AssertionResult(
             assertion_id=assertion_id,
             status="passed" if verdict.passed else "failed",
-            actual_value=_shorten(redact(verdict.actual, secrets), MAX_STORED_VALUE),
+            actual_value=shorten(redact(verdict.actual, secrets), MAX_STORED_VALUE),
             expected_value=expected,
             error_message=redact(verdict.message, secrets),
         )

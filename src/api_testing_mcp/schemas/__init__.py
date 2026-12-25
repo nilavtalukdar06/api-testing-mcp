@@ -1,4 +1,14 @@
 from .api import ApiDetails, ApiSummary, UnregisteredApi
+from .checks import (
+    AssertionReport,
+    AssertionResultInfo,
+    ComparisonResult,
+    ContractResult,
+    Difference,
+    SchemaError,
+    SchemaValidationResult,
+    Violation,
+)
 from .discovery import (
     DiscoveryResult,
     EndpointChanges,
@@ -37,6 +47,14 @@ __all__ = [
     "ApiDetails",
     "ApiSummary",
     "AssertionFailure",
+    "AssertionReport",
+    "AssertionResultInfo",
+    "ComparisonResult",
+    "ContractResult",
+    "Difference",
+    "SchemaError",
+    "SchemaValidationResult",
+    "Violation",
     "AssertionSpec",
     "CaseResult",
     "StepOutcome",

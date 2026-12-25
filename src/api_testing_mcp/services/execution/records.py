@@ -65,7 +65,7 @@ def load_payload(execution: RequestExecution) -> dict[str, Any]:
     return json.loads(decrypt_value(execution.payload_encrypted))
 
 
-def _current_secrets(session: Session, environment: Environment | None) -> set[str]:
+def current_secrets(session: Session, environment: Environment | None) -> set[str]:
     """Secrets set since the request ran, such as a token extracted from it."""
     if environment is None:
         return set()
@@ -85,7 +85,7 @@ def describe_execution(
         if execution.environment_id
         else None
     )
-    secrets = set(payload["secrets"]) | _current_secrets(session, environment)
+    secrets = set(payload["secrets"]) | current_secrets(session, environment)
     request = redact(payload["request"], secrets)
     response = redact(payload["response"], secrets)
 

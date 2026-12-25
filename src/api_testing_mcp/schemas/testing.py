@@ -27,7 +27,7 @@ class _Spec(BaseModel):
 
 
 class AssertionSpec(_Spec):
-    field: str = Field(description="status, headers.<name> or body.<path>")
+    field: str = Field(description="status, duration_ms, headers.<name> or body.<path>")
     operator: Operator
     expected: Any = None
 

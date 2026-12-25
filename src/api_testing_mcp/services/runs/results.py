@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from ...models import AssertionResult, StepResult, TestCase, TestExecution
 from ...schemas import AssertionFailure, CaseResult, StepOutcome, TestRunResult
-from .step import _shorten
+from .step import shorten
 
 BODY_PREVIEW = 500
 
@@ -91,7 +91,7 @@ def _step(result: StepResult) -> StepOutcome:
     failed = result.status == "failed"
 
     def preview(body: Any) -> Any:
-        return _shorten(body, BODY_PREVIEW) if failed and body is not None else None
+        return shorten(body, BODY_PREVIEW) if failed and body is not None else None
 
     return StepOutcome(
         name=result.test_step.name,

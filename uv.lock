@@ -47,8 +47,10 @@ dependencies = [
     { name = "cryptography" },
     { name = "fastmcp" },
     { name = "httpx2" },
+    { name = "jsonschema" },
     { name = "pydantic" },
     { name = "pyyaml" },
+    { name = "referencing" },
     { name = "sqlalchemy" },
 ]
 
@@ -57,8 +59,10 @@ requires-dist = [
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "fastmcp", specifier = ">=4.2.11" },
     { name = "httpx2", specifier = ">=2.18.2" },
+    { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pyyaml", specifier = ">=6.0.5" },
+    { name = "referencing", specifier = ">=0.37.0" },
     { name = "sqlalchemy", specifier = ">=2.1.10" },
 ]
 

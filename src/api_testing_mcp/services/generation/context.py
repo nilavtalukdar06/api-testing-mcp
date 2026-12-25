@@ -65,7 +65,7 @@ class EndpointContext:
         return None
 
 
-def _spec_base_path(document: dict[str, Any]) -> str:
+def spec_base_path(document: dict[str, Any]) -> str:
     if "swagger" in document:
         path = document.get("basePath") or ""
     else:
@@ -84,7 +84,7 @@ def load_contexts(session: Session, api_id: uuid.UUID) -> list[EndpointContext]:
     environment = api.default_environment
 
     base_url = environment.base_url if environment else api.base_url
-    prefix = _spec_base_path(document)
+    prefix = spec_base_path(document)
     if urlsplit(base_url).path.rstrip("/").endswith(prefix):
         prefix = ""
 

@@ -11,8 +11,10 @@ dependencies = [
     "cryptography>=51.0.1",
     "fastmcp>=4.2.11",
     "httpx2>=2.18.2",
+    "jsonschema>=4.26.0",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
+    "referencing>=0.37.0",
     "sqlalchemy>=2.1.10",
 ]
 
