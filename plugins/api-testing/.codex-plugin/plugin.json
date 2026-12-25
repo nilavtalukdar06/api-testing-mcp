@@ -1,0 +1,14 @@
+{
+  "name": "api-testing",
+  "version": "0.1.0",
+  "description": "Discover, test and analyze backend APIs from their OpenAPI documents",
+  "author": { "name": "nilavtalukdar06" },
+  "repository": "https://github.com/nilavtalukdar06/api-testing-mcp",
+  "keywords": ["api", "testing", "openapi", "mcp"],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "API Testing",
+    "shortDescription": "Test backend APIs from their OpenAPI documents",
+    "category": "Developer Tools"
+  }
+}

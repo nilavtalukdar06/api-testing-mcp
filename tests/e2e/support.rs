@@ -9,6 +9,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use jsonschema::Validator;
 use rusqlite::Connection;
 use rusqlite::types::Value as SqlValue;
 use serde::Serialize;
@@ -71,6 +72,7 @@ pub struct Client {
     messages: Receiver<Value>,
     last_id: Cell<u64>,
     log: PathBuf,
+    outputs: HashMap<String, Validator>,
 }
 
 impl Client {
@@ -92,12 +94,13 @@ impl Client {
                 }
             }
         });
-        let client = Client {
+        let mut client = Client {
             stdin: child.stdin.take(),
             child,
             messages,
             last_id: Cell::new(0),
             log,
+            outputs: HashMap::new(),
         };
         client.request(
             "initialize",
@@ -105,6 +108,13 @@ impl Client {
                    "clientInfo": {"name": "tests", "version": "1"}}),
         );
         client.send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
+        client.outputs = list(&client.request("tools/list", json!({}))["tools"])
+            .iter()
+            .map(|tool| {
+                let validator = jsonschema::validator_for(&tool["outputSchema"]).unwrap();
+                (text(&tool["name"]).to_string(), validator)
+            })
+            .collect();
         client
     }
 
@@ -137,6 +147,14 @@ impl Client {
             return Err(result["content"][0]["text"].as_str().unwrap().to_string());
         }
         let mut data = result["structuredContent"].take();
+        let breaks: Vec<_> = self.outputs[tool]
+            .iter_errors(&data)
+            .map(|error| format!("{}: {error}", error.instance_path()))
+            .collect();
+        assert!(
+            breaks.is_empty(),
+            "{tool} broke its output schema: {breaks:?}"
+        );
         match data.as_object_mut() {
             Some(fields) if fields.len() == 1 && fields.contains_key("result") => {
                 Ok(fields["result"].take())

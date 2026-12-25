@@ -25,3 +25,36 @@ fn tools_are_as_agreed() {
         assert_eq!(found, agreed, "{}", agreed["name"]);
     }
 }
+
+fn assert_schema_objects(schema: &Value, path: &str) {
+    assert!(
+        schema.is_object(),
+        "{path} is {schema}, which some clients reject"
+    );
+    for key in ["properties", "$defs"] {
+        for (name, inner) in schema[key].as_object().into_iter().flatten() {
+            assert_schema_objects(inner, &format!("{path}.{key}.{name}"));
+        }
+    }
+    if let Some(items) = schema.get("items") {
+        assert_schema_objects(items, &format!("{path}.items"));
+    }
+    for key in ["anyOf", "oneOf", "allOf"] {
+        for inner in schema[key].as_array().into_iter().flatten() {
+            assert_schema_objects(inner, &format!("{path}.{key}"));
+        }
+    }
+}
+
+#[test]
+fn schemas_suit_strict_clients() {
+    let root = DataDir::new();
+    let found = Client::start(&root).request("tools/list", json!({}))["tools"].take();
+    for tool in list(&found) {
+        for key in ["inputSchema", "outputSchema"] {
+            let path = format!("{}.{key}", tool["name"]);
+            assert_eq!(tool[key]["type"], "object", "{path}");
+            assert_schema_objects(&tool[key], &path);
+        }
+    }
+}

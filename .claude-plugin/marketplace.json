@@ -1,0 +1,12 @@
+{
+  "name": "api-testing-mcp",
+  "description": "Discover, test and analyze backend APIs from their OpenAPI documents",
+  "owner": { "name": "nilavtalukdar06" },
+  "plugins": [
+    {
+      "name": "api-testing",
+      "source": "./plugins/api-testing",
+      "description": "Discover, test and analyze backend APIs from their OpenAPI documents"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use rmcp::model::{CallToolResult, ContentBlock, JsonObject, Tool, ToolAnnotations};
 use schemars::JsonSchema;
+use schemars::transform::{RecursiveTransform, ReplaceBoolSchemas, Transform};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
@@ -125,7 +126,16 @@ pub fn failure(message: String) -> CallToolResult {
 }
 
 fn schema_of<T: JsonSchema>() -> Arc<JsonObject> {
-    let schema = schemars::SchemaGenerator::default().into_root_schema_for::<T>();
+    let mut schema = schemars::SchemaGenerator::default().into_root_schema_for::<T>();
+    let mut without_booleans = ReplaceBoolSchemas::default();
+    without_booleans.skip_additional_properties = true;
+    without_booleans.transform(&mut schema);
+    RecursiveTransform(|schema: &mut schemars::Schema| {
+        if schema.get("format").is_some_and(|format| format != "uuid") {
+            schema.remove("format");
+        }
+    })
+    .transform(&mut schema);
     let Value::Object(mut schema) = schema.to_value() else {
         return Arc::default();
     };
