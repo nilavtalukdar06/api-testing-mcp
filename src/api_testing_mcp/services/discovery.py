@@ -16,11 +16,14 @@ from fastmcp.exceptions import ToolError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..db import get_session
 from ..models import ApiSpec, Endpoint
-from ..schemas import DiscoveryResult, EndpointChanges
+from ..schemas import DiscoveryResult, EndpointChanges, RequestSpec
 from .apis import get_api
+from .execution.auth import fetch_oauth2_token, find_profile
+from .execution.prepare import prepare_request
 from .openapi import extract_operations, operation_signature
-from .spec_fetcher import common_spec_urls
+from .spec_fetcher import TIMEOUT_SECONDS, common_spec_urls
 from .validation import require_http_url
 
 
@@ -52,6 +55,25 @@ def discovery_urls(
         return [api.spec_url]
     active = api.default_environment
     return common_spec_urls(active.base_url if active else api.base_url)
+
+
+def sign_in(api_id: uuid.UUID, url: str) -> tuple[str, dict[str, str]] | None:
+    """The URL and headers carrying the API's configured auth, or None if there
+    is none or the URL is not on the active environment's server."""
+    with get_session() as session:
+        environment = get_api(session, api_id).default_environment
+        if environment is None or find_profile(session, environment) is None:
+            return None
+        try:
+            prepared = prepare_request(
+                session, RequestSpec(method="GET", url=url, api_id=api_id)
+            )
+        except ToolError:
+            return None
+    if prepared.oauth2 is not None:
+        token = fetch_oauth2_token(prepared.oauth2, TIMEOUT_SECONDS)
+        prepared.headers["Authorization"] = f"Bearer {token}"
+    return prepared.url, prepared.headers
 
 
 def refresh_url(session: Session, api_id: uuid.UUID) -> str:

@@ -14,6 +14,7 @@ from fastmcp.exceptions import ToolError
 
 from ...schemas import StepSpec, TestCaseSpec
 from .builder import (
+    CREDENTIAL_FIELDS,
     PATH_PARAMETER,
     Baseline,
     body_assertions,
@@ -38,7 +39,6 @@ LOGIN_WORDS = {"login", "signin", "authenticate"}
 STOP_WORDS = set("a an the to of for with and new my their his her its that this it in on by user's all".split())
 EXPLICIT = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(/[^\s,;]*)", re.IGNORECASE)
 TOKEN_FIELDS = ("access_token", "accessToken", "token", "jwt", "id_token")
-CREDENTIAL_FIELDS = {"email", "username", "password"}
 
 
 @dataclass

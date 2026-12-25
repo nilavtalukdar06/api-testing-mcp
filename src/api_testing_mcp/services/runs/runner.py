@@ -15,7 +15,7 @@ from sqlalchemy import select, update
 
 from ...db import get_session
 from ...models import TestExecution
-from .plan import PlannedCase
+from .plan import PlannedCase, RunPlan
 from .step import record_skipped, run_step
 
 logger = logging.getLogger(__name__)
@@ -61,29 +61,57 @@ def _run(
     execution_id: uuid.UUID,
     api_id: uuid.UUID,
     environment_id: uuid.UUID,
-    cases: list[PlannedCase],
-) -> None:
-    for case in cases:
-        # Each case starts clean, so results do not depend on their order.
-        variables: dict[str, str] = {}
+    plan: RunPlan,
+) -> bool:
+    """Returns False if a setup case failed, in which case no test was run."""
+
+    def run_case(
+        case: PlannedCase, variables: dict[str, str], *, even_if_stopped: bool = False
+    ) -> bool | None:
+        """Whether the case passed, or None if the run was stopped."""
         passed = True
         for step in case.steps:
-            if not _is_running(execution_id):
-                return
+            if not even_if_stopped and not _is_running(execution_id):
+                return None
             if passed:
                 passed = run_step(
                     execution_id, case.id, step, api_id, environment_id, variables
                 )
             else:
                 record_skipped(execution_id, case.id, step)
-        _count(execution_id, passed)
+        return passed
+
+    shared: dict[str, str] = {}
+    extracted: dict[str, str] = {}
+
+    def run_tests() -> bool:
+        for case in plan.setup:
+            if not (passed := run_case(case, shared)):
+                return passed is None
+        for case in plan.tests:
+            # Each test starts from the setup's values only, so results do not
+            # depend on the order of the tests.
+            variables = dict(shared)
+            passed = run_case(case, variables)
+            extracted.update(variables)
+            if passed is None:
+                return True
+            _count(execution_id, passed)
+        return True
+
+    try:
+        return run_tests()
+    finally:
+        # Also after a failure or a stop, or test data would be left behind.
+        for case in plan.cleanup:
+            run_case(case, {**extracted, **shared}, even_if_stopped=True)
 
 
 def _execute(execution_id: uuid.UUID, *args) -> None:
     try:
         if change_status(execution_id, ("pending",), "running", started_at=utc_now()):
-            _run(execution_id, *args)
-            change_status(execution_id, ("running",), "completed", completed_at=utc_now())
+            status = "completed" if _run(execution_id, *args) else "failed"
+            change_status(execution_id, ("running",), status, completed_at=utc_now())
     except Exception:
         logger.exception("Test execution %s broke off", execution_id)
         change_status(execution_id, ("pending", "running"), "failed", completed_at=utc_now())
@@ -95,13 +123,13 @@ def start(
     execution_id: uuid.UUID,
     api_id: uuid.UUID,
     environment_id: uuid.UUID,
-    cases: list[PlannedCase],
+    plan: RunPlan,
     wait_seconds: float,
 ) -> None:
     """Start the run and wait up to `wait_seconds` for it to finish."""
     thread = threading.Thread(
         target=_execute,
-        args=(execution_id, api_id, environment_id, cases),
+        args=(execution_id, api_id, environment_id, plan),
         daemon=True,
     )
     _threads[execution_id] = thread

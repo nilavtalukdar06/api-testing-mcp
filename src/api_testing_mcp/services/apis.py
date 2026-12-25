@@ -64,6 +64,35 @@ def register_api(
     return api
 
 
+def update_api(
+    session: Session,
+    api_id: uuid.UUID,
+    name: str | None = None,
+    base_url: str | None = None,
+    spec_url: str | None = None,
+    description: str | None = None,
+) -> Api:
+    api = get_api(session, api_id)
+    if name is not None:
+        name = require_name(name)
+        taken = session.scalar(
+            select(Api).where(
+                Api.project_id == api.project_id, Api.name == name, Api.id != api.id
+            )
+        )
+        if taken is not None:
+            raise ToolError(f"An API named {name!r} already exists (id {taken.id})")
+        api.name = name
+    if base_url is not None:
+        api.base_url = require_base_url(base_url)
+    if spec_url is not None:
+        api.spec_url = require_http_url(spec_url, "spec_url")
+    if description is not None:
+        api.description = description
+    session.flush()
+    return api
+
+
 def unregister_api(session: Session, api_id: uuid.UUID) -> tuple[str, int]:
     """Delete an API and everything under it. Returns (name, environment count)."""
     api = get_api(session, api_id)

@@ -18,6 +18,8 @@ from .context import EndpointContext
 from .sampling import declared_value, flatten, sample, schema_type
 
 PATH_PARAMETER = re.compile(r"\{([^{}]+)\}")
+CREDENTIAL_FIELDS = {"email", "username", "password"}
+LOGIN_PATH = re.compile(r"(log|sign)[-_]?in|tokens?|sessions?|authenticate", re.IGNORECASE)
 
 
 def variable_name(name: str) -> str:
@@ -38,6 +40,21 @@ class Baseline:
     headers: dict[str, str] = field(default_factory=dict)
     body: Any = None
     body_schema: dict[str, Any] | None = None
+
+    @property
+    def is_form(self) -> bool:
+        return "x-www-form-urlencoded" in self.headers.get("Content-Type", "")
+
+    @property
+    def is_login(self) -> bool:
+        """Whether success needs the credentials of a real account."""
+        operation = self.context.operation
+        return (
+            operation.method == "POST"
+            and bool(LOGIN_PATH.fullmatch(operation.path.rstrip("/").split("/")[-1]))
+            and isinstance(self.body, dict)
+            and "password" in {name.lower() for name in self.body}
+        )
 
     def clone(self) -> Baseline:
         return Baseline(
@@ -89,6 +106,10 @@ def build_baseline(context: EndpointContext) -> Baseline:
             baseline.body = sample(baseline.body_schema)
             if "x-www-form-urlencoded" in media:
                 baseline.headers["Content-Type"] = media
+    if baseline.is_login:
+        for name in baseline.body:
+            if name.lower() in CREDENTIAL_FIELDS:
+                baseline.body[name] = placeholder(name.lower())
     return baseline
 
 

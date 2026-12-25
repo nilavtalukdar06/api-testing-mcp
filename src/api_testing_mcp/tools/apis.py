@@ -29,6 +29,24 @@ def register_api(
         )
 
 
+def update_api(
+    api_id: ApiId,
+    name: str | None = None,
+    base_url: Annotated[
+        str | None,
+        Field(description="Used only while the API has no active environment"),
+    ] = None,
+    spec_url: str | None = None,
+    description: str | None = None,
+) -> ApiDetails:
+    """Change an API's name, URLs or description. Omitted fields stay as they
+    are. To change where requests go, use update_environment."""
+    with get_session() as session:
+        return ApiDetails.from_model(
+            service.update_api(session, api_id, name, base_url, spec_url, description)
+        )
+
+
 def unregister_api(api_id: ApiId) -> UnregisteredApi:
     """Permanently remove an API registration along with its environments,
     specs, test suites and execution history."""
@@ -54,6 +72,12 @@ def get_api_details(api_id: ApiId) -> ApiDetails:
 def register(mcp: FastMCP) -> None:
     read_only = {"readOnlyHint": True, "openWorldHint": False}
     mcp.tool(register_api, annotations={"destructiveHint": False, "openWorldHint": False})
+    mcp.tool(
+        update_api,
+        annotations={
+            "destructiveHint": True, "idempotentHint": True, "openWorldHint": False
+        },
+    )
     mcp.tool(unregister_api, annotations={"destructiveHint": True, "openWorldHint": False})
     mcp.tool(list_apis, annotations=read_only)
     mcp.tool(get_api_details, annotations=read_only)

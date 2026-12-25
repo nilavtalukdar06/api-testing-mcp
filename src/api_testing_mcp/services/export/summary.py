@@ -42,6 +42,8 @@ def summarize(session: Session, execution_id: uuid.UUID) -> TestSummary:
     def grouped(attribute: str) -> dict[str, Counts]:
         groups: dict[str, list[str]] = {}
         for evidence in cases:
+            if evidence.case.phase != "test":
+                continue
             groups.setdefault(getattr(evidence.case, attribute), []).append(evidence.status)
         return {name: _counts(statuses) for name, statuses in groups.items()}
 

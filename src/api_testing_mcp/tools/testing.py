@@ -9,8 +9,19 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..db import get_session
-from ..schemas import GeneratedTests, TestCaseSpec, TestSuiteSummary, TestType
-from ..services import suites
+from ..schemas import (
+    CoverageReport,
+    Deleted,
+    GeneratedTests,
+    Phase,
+    Priority,
+    StepSpec,
+    TestCaseDetails,
+    TestCaseSpec,
+    TestSuiteSummary,
+    TestType,
+)
+from ..services import coverage, suites
 from ..services.generation import context as contexts
 from ..services.generation import drafts
 from ..services.generation.builder import happy_path_cases
@@ -51,9 +62,15 @@ def _generate(
             f"Returned {MAX_CASES} of {len(cases)} cases; ask for fewer endpoints "
             "or test types to get the rest"
         )
+    cases = cases[:MAX_CASES]
+    # Last, so a suite does not delete what its other tests still need.
+    cases.sort(
+        key=lambda c: c.test_type == "happy_path"
+        and c.steps[0].request.method == "DELETE"
+    )
     return GeneratedTests(
         api_id=targets[0].api_id,
-        test_cases=drafts.remember(cases[:MAX_CASES]),
+        test_cases=drafts.remember(cases),
         notes=notes,
     )
 
@@ -108,18 +125,29 @@ def generate_workflow_tests(
     return GeneratedTests(api_id=api_id, test_cases=drafts.remember([case]), notes=notes)
 
 
+TestCases = Annotated[
+    list[str | TestCaseSpec],
+    Field(
+        min_length=1,
+        description="draft_id strings of generated cases, or full test cases",
+    ),
+]
+SuiteId = Annotated[uuid.UUID, Field(description="Suite ID from list_test_suites")]
+TestCaseId = Annotated[
+    uuid.UUID, Field(description="Test case ID from list_test_suites")
+]
+
+
+def _resolve(test_cases: list[str | TestCaseSpec]) -> list[TestCaseSpec]:
+    return [drafts.recall(c) if isinstance(c, str) else c for c in test_cases]
+
+
 def save_test_suite(
     name: Annotated[str, Field(description="Suite name, unique for the API")],
-    test_cases: Annotated[
-        list[str | TestCaseSpec],
-        Field(
-            min_length=1,
-            description="draft_id strings of generated cases, or full test cases",
-        ),
-    ],
+    test_cases: TestCases,
 ) -> TestSuiteSummary:
     """Save test cases as a suite. All must belong to one API."""
-    cases = [drafts.recall(c) if isinstance(c, str) else c for c in test_cases]
+    cases = _resolve(test_cases)
     with get_session() as session:
         return suites.save_test_suite(session, name, cases)
 
@@ -130,6 +158,65 @@ def list_test_suites(api_id: ApiId) -> list[TestSuiteSummary]:
         return suites.list_test_suites(session, api_id)
 
 
+def add_test_cases(suite_id: SuiteId, test_cases: TestCases) -> TestSuiteSummary:
+    """Add test cases to the end of an existing suite."""
+    cases = _resolve(test_cases)
+    with get_session() as session:
+        return suites.add_test_cases(session, suite_id, cases)
+
+
+def get_test_case(test_case_id: TestCaseId) -> TestCaseDetails:
+    """Get a saved test case with its requests, assertions and extractions."""
+    with get_session() as session:
+        return suites.describe_case(suites.get_case(session, test_case_id))
+
+
+def update_test_case(
+    test_case_id: TestCaseId,
+    name: str | None = None,
+    description: str | None = None,
+    test_type: TestType | None = None,
+    priority: Priority | None = None,
+    phase: Phase | None = None,
+    is_enabled: Annotated[
+        bool | None, Field(description="False leaves the case out of suite runs")
+    ] = None,
+    steps: Annotated[
+        list[StepSpec] | None,
+        Field(
+            min_length=1,
+            description="Replaces all steps; start from those get_test_case returns",
+        ),
+    ] = None,
+) -> TestCaseDetails:
+    """Change a saved test case. Omitted fields stay as they are. Past results
+    of removed steps and assertions are deleted."""
+    changes = {
+        "name": name,
+        "description": description,
+        "test_type": test_type,
+        "priority": priority,
+        "phase": phase,
+        "is_enabled": is_enabled,
+    }
+    with get_session() as session:
+        return suites.update_test_case(session, test_case_id, changes, steps)
+
+
+def delete_test_suite(suite_id: SuiteId) -> Deleted:
+    """Permanently delete a suite with its test cases, executions and
+    baselines."""
+    with get_session() as session:
+        return suites.delete_test_suite(session, suite_id)
+
+
+def get_test_coverage(api_id: ApiId) -> CoverageReport:
+    """Show which endpoints have saved tests, which have none, and which test
+    types are missing."""
+    with get_session() as session:
+        return coverage.test_coverage(session, api_id)
+
+
 def register(mcp: FastMCP) -> None:
     generates = {"readOnlyHint": True, "openWorldHint": False}
     mcp.tool(generate_test_cases, annotations=generates)
@@ -138,3 +225,10 @@ def register(mcp: FastMCP) -> None:
     mcp.tool(generate_workflow_tests, annotations=generates)
     mcp.tool(save_test_suite, annotations={"destructiveHint": False, "openWorldHint": False})
     mcp.tool(list_test_suites, annotations={"readOnlyHint": True, "openWorldHint": False})
+    read_only = {"readOnlyHint": True, "openWorldHint": False}
+    destructive = {"destructiveHint": True, "openWorldHint": False}
+    mcp.tool(add_test_cases, annotations={"destructiveHint": False, "openWorldHint": False})
+    mcp.tool(get_test_case, annotations=read_only)
+    mcp.tool(update_test_case, annotations={**destructive, "idempotentHint": True})
+    mcp.tool(delete_test_suite, annotations=destructive)
+    mcp.tool(get_test_coverage, annotations=read_only)

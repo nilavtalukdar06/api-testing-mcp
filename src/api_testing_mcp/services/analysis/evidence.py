@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from ...models import StepResult, TestCase
-from ..runs.results import step_results
+from ..runs.results import PHASES, case_status, step_results
 
 
 @dataclass
@@ -19,9 +19,7 @@ class CaseEvidence:
 
     @property
     def status(self) -> str:
-        if any(r.status == "failed" for r in self.results):
-            return "failed"
-        return "passed" if len(self.results) == len(self.case.steps) else "incomplete"
+        return case_status(self.results)
 
     @property
     def failure(self) -> StepResult | None:
@@ -42,7 +40,9 @@ def case_evidence(session: Session, execution_id: uuid.UUID) -> list[CaseEvidenc
         )
         for results in grouped.values()
     ]
-    return sorted(evidence, key=lambda e: e.case.execution_order)
+    return sorted(
+        evidence, key=lambda e: (PHASES.index(e.case.phase), e.case.execution_order)
+    )
 
 
 def endpoint_label(result: StepResult) -> str | None:

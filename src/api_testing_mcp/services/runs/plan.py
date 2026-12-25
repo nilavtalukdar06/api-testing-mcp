@@ -32,6 +32,13 @@ class PlannedCase:
     steps: list[PlannedStep]
 
 
+@dataclass(frozen=True)
+class RunPlan:
+    setup: list[PlannedCase]
+    tests: list[PlannedCase]
+    cleanup: list[PlannedCase]
+
+
 def plan_case(case: TestCase) -> PlannedCase:
     steps = []
     for number, step in enumerate(case.steps, start=1):

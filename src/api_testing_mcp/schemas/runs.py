@@ -34,6 +34,7 @@ class CaseResult(BaseModel):
     name: str
     test_type: str
     priority: str
+    phase: Literal["test", "setup", "cleanup"]
     status: Literal["passed", "failed", "incomplete"]
     steps: list[StepOutcome]
     """Empty for passed cases."""
@@ -46,8 +47,9 @@ class TestRunResult(BaseModel):
     environment: str
     status: Literal["pending", "running", "completed", "failed", "cancelled"]
     """completed means every case ran, whether or not they passed; failed means
-    the run itself broke off."""
+    a setup case failed or the run itself broke off."""
     total: int
+    """Counts here cover tests, not setup and cleanup cases."""
     passed: int
     failed: int
     not_run: int

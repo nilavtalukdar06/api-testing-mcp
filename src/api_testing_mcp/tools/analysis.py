@@ -11,6 +11,7 @@ from pydantic import Field
 from ..db import get_session
 from ..schemas import (
     BaselineCreated,
+    Deleted,
     FailureAnalysis,
     FailureDetails,
     RegressionReport,
@@ -47,6 +48,14 @@ def create_baseline(
         return regressions.create_baseline(session, suite_id, execution_id, name)
 
 
+def delete_baseline(
+    baseline_id: Annotated[uuid.UUID, Field(description="ID of a baseline")],
+) -> Deleted:
+    """Permanently delete a baseline. The execution it came from is kept."""
+    with get_session() as session:
+        return regressions.delete_baseline(session, baseline_id)
+
+
 def detect_regressions(
     current_execution_id: ExecutionId,
     baseline_id: Annotated[
@@ -79,3 +88,4 @@ def register(mcp: FastMCP) -> None:
     mcp.tool(create_baseline, annotations=writes)
     mcp.tool(detect_regressions, annotations={**writes, "idempotentHint": True})
     mcp.tool(generate_test_report, annotations={**writes, "idempotentHint": True})
+    mcp.tool(delete_baseline, annotations={"destructiveHint": True, "openWorldHint": False})

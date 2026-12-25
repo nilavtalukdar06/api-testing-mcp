@@ -10,6 +10,7 @@ from .analysis import BaselineSummary
 from .execution import Params
 
 TestType = Literal["happy_path", "edge_case", "security"]
+Phase = Literal["test", "setup", "cleanup"]
 Priority = Literal["low", "medium", "high", "critical"]
 Operator = Literal[
     "equals",
@@ -59,6 +60,13 @@ class TestCaseSpec(_Spec):
     description: str | None = None
     test_type: TestType
     priority: Priority = "medium"
+    phase: Phase = Field(
+        "test",
+        description=(
+            "setup cases run first and share the values they extract with every "
+            "test; cleanup cases always run last, with all extracted values"
+        ),
+    )
     steps: list[StepSpec] = Field(min_length=1)
 
     @model_validator(mode="before")
@@ -66,7 +74,9 @@ class TestCaseSpec(_Spec):
     def drop_draft_fields(cls, data: Any) -> Any:
         """Let an edited draft be passed back as it was received."""
         if cls is TestCaseSpec and isinstance(data, dict):
-            extra = ("draft_id", "requires_variables")
+            extra = (
+                "draft_id", "requires_variables", "test_case_id", "suite_id", "is_enabled"
+            )
             return {k: v for k, v in data.items() if k not in extra}
         return data
 
@@ -75,6 +85,14 @@ class TestCaseDraft(TestCaseSpec):
     draft_id: str
     requires_variables: list[str]
     """Variables to set before this can run."""
+
+
+class TestCaseDetails(TestCaseSpec):
+    test_case_id: uuid.UUID
+    suite_id: uuid.UUID
+    is_enabled: bool
+    requires_variables: list[str]
+    """Variables that neither the case nor the suite's setup provides."""
 
 
 class GeneratedTests(BaseModel):
@@ -88,6 +106,8 @@ class TestCaseSummary(BaseModel):
     name: str
     test_type: str
     priority: str
+    phase: str
+    is_enabled: bool
     step_count: int
 
 

@@ -1,13 +1,14 @@
 [project]
 name = "api-testing-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "MCP server that discovers, tests and analyzes backend APIs"
 readme = "README.md"
 authors = [
     { name = "nilavtalukdar06", email = "nilavtalukdar06@gmail.com" }
 ]
 requires-python = ">=3.15"
 dependencies = [
+    "alembic>=1.20.1",
     "cryptography>=51.0.1",
     "fastmcp>=4.2.11",
     "httpx2>=2.18.2",
@@ -24,3 +25,12 @@ api-testing-mcp = "api_testing_mcp:main"
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

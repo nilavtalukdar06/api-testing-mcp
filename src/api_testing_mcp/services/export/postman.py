@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from ...models import Environment, TestSuite
 from ...schemas import PostmanExport
+from ..runs.results import PHASES
 from ..execution.auth import (
     ApiKeyCredentials,
     BasicCredentials,
@@ -211,7 +212,8 @@ def export_collection(session: Session, suite_id: uuid.UUID) -> PostmanExport:
     auth, auth_key = _auth(session, environment, notes)
 
     folders, extracted = [], set()
-    for case in suite.test_cases:
+    ordered = sorted(suite.test_cases, key=lambda c: PHASES.index(c.phase))
+    for case in ordered:
         if not case.is_enabled:
             continue
         planned = plan_case(case)

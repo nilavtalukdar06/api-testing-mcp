@@ -7,6 +7,7 @@ from typing import Any
 
 from ...schemas import TestCaseSpec
 from .builder import (
+    CREDENTIAL_FIELDS,
     Baseline,
     build_baseline,
     make_case,
@@ -54,7 +55,7 @@ def variants(schema: dict[str, Any], *, in_body: bool) -> Iterator[Variant]:
     elif kind == "boolean":
         yield "wrong type", "not-a-boolean", False
     elif kind == "string":
-        if in_body:  # Outside a body, every value is already a string.
+        if in_body:  # In a URL, header or form, every value is a string.
             yield "wrong type", 12345, False
         if schema.get("format") in INVALID_FORMATS:
             yield f"invalid {schema['format']}", INVALID_FORMATS[schema["format"]], False
@@ -146,6 +147,8 @@ def edge_cases(context: EndpointContext) -> list[TestCaseSpec]:
 
     schema = baseline.body_schema
     if schema and isinstance(baseline.body, dict):
+        # A login may answer bad input the way it answers a wrong password.
+        refused = (401,) if baseline.is_login else ()
         properties = {
             name: flatten(value)
             for name, value in schema.get("properties", {}).items()
@@ -154,23 +157,28 @@ def edge_cases(context: EndpointContext) -> list[TestCaseSpec]:
         required = [n for n in schema.get("required", []) if n in properties]
         for name in required:
             add(missing, f"missing body field {name}",
-                lambda b, name=name: b.body.pop(name, None))
+                lambda b, name=name: b.body.pop(name, None), extra_status=refused)
             declared = properties[name]
             kinds = declared.get("type")
             nullable = declared.get("nullable") or (isinstance(kinds, list) and "null" in kinds)
-            if not nullable:
+            if not nullable and not baseline.is_form:  # Forms have no null.
                 add(invalid, f"body {name}: null",
-                    lambda b, name=name: b.body.__setitem__(name, None))
+                    lambda b, name=name: b.body.__setitem__(name, None),
+                    extra_status=refused)
         for name, declared in properties.items():
-            for title, value, accepted in variants(declared, in_body=True):
+            for title, value, accepted in variants(declared, in_body=not baseline.is_form):
+                if accepted and baseline.is_login and name.lower() in CREDENTIAL_FIELDS:
+                    continue  # Valid in form, but not a real account.
                 add(
                     boundaries if accepted else invalid,
                     f"body {name}: {title}",
                     lambda b, name=name, value=value: b.body.__setitem__(name, value),
                     accepted=accepted,
+                    extra_status=refused,
                 )
         if required:
-            add(missing, "empty body object", lambda b: setattr(b, "body", {}))
+            add(missing, "empty body object", lambda b: setattr(b, "body", {}),
+                extra_status=refused)
         if schema.get("additionalProperties") is False:
             add(invalid, "unexpected body field",
                 lambda b: b.body.__setitem__("unexpected_field", "x"))

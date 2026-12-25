@@ -12,6 +12,7 @@ wheels/
 
 # SQLite database
 *.db
+*.db-*
 
 # Encryption key for stored environment variables
 .secret.key

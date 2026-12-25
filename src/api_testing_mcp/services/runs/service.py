@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from ...models import Environment, TestCase, TestExecution, TestSuite
 from ..environments import ensure_active_environment
-from .plan import PlannedCase, plan_case
+from .plan import RunPlan, plan_case
 from .results import get_execution, step_results
 
 
@@ -19,7 +19,7 @@ class Run:
     execution_id: uuid.UUID
     api_id: uuid.UUID
     environment_id: uuid.UUID
-    cases: list[PlannedCase]
+    plan: RunPlan
 
 
 def _create(
@@ -44,7 +44,17 @@ def _create(
     )
     session.add(execution)
     session.flush()
-    return Run(execution.id, api.id, environment.id, [plan_case(c) for c in cases])
+
+    def phase(name: str) -> list:
+        chosen = {case.id for case in cases}
+        return [
+            plan_case(c)
+            for c in suite.test_cases
+            if c.phase == name and c.is_enabled and c.id not in chosen
+        ]
+
+    plan = RunPlan(phase("setup"), [plan_case(c) for c in cases], phase("cleanup"))
+    return Run(execution.id, api.id, environment.id, plan)
 
 
 def plan_suite_run(
@@ -53,7 +63,7 @@ def plan_suite_run(
     suite = session.get(TestSuite, suite_id)
     if suite is None:
         raise ToolError(f"No test suite with id {suite_id}")
-    cases = [case for case in suite.test_cases if case.is_enabled]
+    cases = [case for case in suite.test_cases if case.is_enabled and case.phase == "test"]
     if not cases:
         raise ToolError(f"Suite {suite.name!r} has no enabled test cases")
     return _create(session, suite, cases, environment_id)
@@ -76,8 +86,10 @@ def plan_rerun(session: Session, execution_id: uuid.UUID) -> Run:
     failed = {
         r.test_case_id: r.test_case
         for r in step_results(session, execution_id)
-        if r.status == "failed"
+        if r.status == "failed" and r.test_case.phase == "test"
     }
+    if execution.status == "failed" and not failed:
+        raise ToolError("Setup failed, so no test ran; run the suite again")
     if not failed:
         raise ToolError("That execution has no failed test cases")
     cases = sorted(failed.values(), key=lambda c: c.execution_order)

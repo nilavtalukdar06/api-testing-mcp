@@ -14,6 +14,7 @@ from ...schemas import AssertionFailure, CaseResult, StepOutcome, TestRunResult
 from .step import shorten
 
 BODY_PREVIEW = 500
+PHASES = ("setup", "test", "cleanup")
 
 
 def get_execution(session: Session, execution_id: uuid.UUID) -> TestExecution:
@@ -39,6 +40,15 @@ def step_results(session: Session, execution_id: uuid.UUID) -> list[StepResult]:
     )
 
 
+def case_status(results: list[StepResult]) -> str:
+    if any(r.status == "failed" for r in results):
+        return "failed"
+    # A finished run is complete even if the case has gained steps since.
+    finished = results[0].execution.status == "completed"
+    enough = len(results) >= len(results[0].test_case.steps)
+    return "passed" if finished or enough else "incomplete"
+
+
 def describe_run(session: Session, execution_id: uuid.UUID) -> TestRunResult:
     execution = get_execution(session, execution_id)
     by_case: dict[uuid.UUID, list[StepResult]] = {}
@@ -49,20 +59,20 @@ def describe_run(session: Session, execution_id: uuid.UUID) -> TestRunResult:
     for results in by_case.values():
         results.sort(key=lambda r: r.test_step.step_order)
         case = results[0].test_case
-        if any(r.status == "failed" for r in results):
-            status = "failed"
-        elif len(results) < len(case.steps):
-            status = "incomplete"
-        else:
-            status = "passed"
+        status = case_status(results)
         cases.append(
             (
-                (status == "passed", case.execution_order),
+                (
+                    status == "passed",
+                    PHASES.index(case.phase),
+                    case.execution_order,
+                ),
                 CaseResult(
                     test_case_id=case.id,
                     name=case.name,
                     test_type=case.test_type,
                     priority=case.priority,
+                    phase=case.phase,
                     status=status,
                     steps=[] if status == "passed" else [_step(r) for r in results],
                 ),

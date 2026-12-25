@@ -18,7 +18,7 @@ from ...models import (
     TestExecution,
     TestSuite,
 )
-from ...schemas import BaselineCreated, Regression, RegressionReport
+from ...schemas import BaselineCreated, Deleted, Regression, RegressionReport
 from ..runs.results import get_execution
 from ..validation import require_name
 from .evidence import CaseEvidence, case_evidence
@@ -49,6 +49,8 @@ def create_baseline(
     baseline = TestBaseline(suite=suite, execution=execution, name="")
     excluded = []
     for evidence in case_evidence(session, execution_id):
+        if evidence.case.phase != "test":
+            continue
         if evidence.status != "passed":
             excluded.append(evidence.case.name)
             continue
@@ -88,6 +90,18 @@ def create_baseline(
         case_count=len(baseline.results),
         excluded=excluded,
     )
+
+
+def delete_baseline(session: Session, baseline_id: uuid.UUID) -> Deleted:
+    baseline = session.get(TestBaseline, baseline_id)
+    if baseline is None:
+        raise ToolError(f"No baseline with id {baseline_id}")
+    deleted = Deleted(
+        id=baseline.id, name=baseline.name, also_deleted={"results": len(baseline.results)}
+    )
+    session.delete(baseline)
+    session.flush()
+    return deleted
 
 
 def _kind(value: Any) -> str:

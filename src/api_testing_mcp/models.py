@@ -6,7 +6,6 @@ from sqlalchemy import (
     JSON,
     TIMESTAMP,
     CheckConstraint,
-    DateTime,
     ForeignKey,
     Index,
     String,
@@ -218,6 +217,8 @@ class TestCase(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     priority: Mapped[str] = mapped_column(
         String, default="medium", server_default="medium"
     )
+    # "setup" cases run before the suite's tests and "cleanup" cases after them.
+    phase: Mapped[str] = mapped_column(String, default="test", server_default="test")
     execution_order: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     is_enabled: Mapped[bool] = mapped_column(default=True, server_default=true())
     suite: Mapped[TestSuite] = relationship(back_populates="test_cases")
@@ -418,12 +419,3 @@ class ExecutionArtifact(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
         "metadata", JSONColumn
     )
     execution: Mapped[TestExecution] = relationship(back_populates="artifacts")
-class Example(Base):
-    __tablename__ = "examples"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(index=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, server_default=func.now()
-    )
-    def __repr__(self) -> str:
-        return f"Example(id={self.id!r}, name={self.name!r})"

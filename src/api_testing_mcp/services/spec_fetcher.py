@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -46,13 +47,22 @@ def common_spec_urls(base_url: str) -> list[str]:
     return [f"{root}{path}" for root in roots for path in COMMON_SPEC_PATHS]
 
 
-def fetch_spec(urls: list[str]) -> tuple[str, dict[str, Any]]:
-    """Return the first URL that serves a spec, along with the parsed document."""
+# Given a URL, the (URL, headers) that sign in to it, or None if that is not possible.
+Authorize = Callable[[str], tuple[str, dict[str, str]] | None]
+
+
+def fetch_spec(
+    urls: list[str], authorize: Authorize | None = None
+) -> tuple[str, dict[str, Any]]:
+    """Return the first URL that serves a spec, along with the parsed document.
+
+    Credentials are only used where a request without them is refused.
+    """
     failures: list[str] = []
-    with httpx2.Client(follow_redirects=True, timeout=TIMEOUT_SECONDS) as client:
+    with httpx2.Client(timeout=TIMEOUT_SECONDS) as client:
         for url in urls:
             try:
-                return url, _parse(_download(client, url))
+                return url, _parse(_fetch(client, url, authorize))
             except httpx2.ConnectError as error:
                 # The server is unreachable, so other paths will fail too.
                 raise ToolError(f"Could not connect to {url}: {error}") from error
@@ -61,9 +71,32 @@ def fetch_spec(urls: list[str]) -> tuple[str, dict[str, Any]]:
     raise ToolError("No OpenAPI/Swagger document found.\n" + "\n".join(failures))
 
 
-def _download(client: httpx2.Client, url: str) -> bytes:
-    headers = {"Accept": "application/json, application/yaml, */*"}
-    with client.stream("GET", url, headers=headers) as response:
+class _Refused(ValueError):
+    """The server wants credentials."""
+
+
+def _fetch(client: httpx2.Client, url: str, authorize: Authorize | None) -> bytes:
+    try:
+        return _download(client, url, {}, follow_redirects=True)
+    except _Refused as refusal:
+        if authorize is None or (signed := authorize(url)) is None:
+            raise ValueError(
+                f"{refusal}; set credentials with configure_auth if this is on the "
+                "API's own server"
+            ) from None
+    # A redirect could carry the credentials to another server.
+    return _download(client, *signed, follow_redirects=False)
+
+
+def _download(
+    client: httpx2.Client, url: str, headers: dict[str, str], *, follow_redirects: bool
+) -> bytes:
+    headers = {**headers, "Accept": "application/json, application/yaml, */*"}
+    with client.stream(
+        "GET", url, headers=headers, follow_redirects=follow_redirects
+    ) as response:
+        if response.status_code in (401, 403):
+            raise _Refused(f"HTTP {response.status_code}")
         if not response.is_success:
             raise ValueError(f"HTTP {response.status_code}")
         body = bytearray()
