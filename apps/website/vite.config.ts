@@ -6,9 +6,12 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 import { mdxOptions } from "./mdx.config";
 
-const cargo = readFileSync(new URL("../Cargo.toml", import.meta.url), "utf8");
+const cargo = readFileSync(
+  new URL("../server/Cargo.toml", import.meta.url),
+  "utf8",
+);
 const version = cargo.match(/^version = "(.+)"$/m)?.[1];
-if (!version) throw new Error("No version found in ../Cargo.toml");
+if (!version) throw new Error("No version found in ../server/Cargo.toml");
 
 function pages(): Plugin {
   const compiler = mdx(mdxOptions) as Plugin & {
@@ -40,5 +43,5 @@ export default defineConfig({
       "radix-ui",
     ],
   },
-  server: { fs: { allow: [".."] } },
+  server: { fs: { allow: ["../.."] } },
 });

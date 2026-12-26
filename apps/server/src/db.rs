@@ -23,8 +23,9 @@ pub fn data_dir() -> &'static Path {
         if let Some(dir) = std::env::var_os("API_TESTING_MCP_DATA_DIR").filter(|d| !d.is_empty()) {
             return expand_home(PathBuf::from(dir));
         }
-        let project = Path::new(env!("CARGO_MANIFEST_DIR"));
-        if project.join("Cargo.toml").is_file() {
+        // The repository root, two levels above this crate.
+        let project = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
+        if let Some(project) = project.filter(|p| p.join("Cargo.toml").is_file()) {
             return project.to_path_buf();
         }
         directories::ProjectDirs::from("", "", "api-testing-mcp")

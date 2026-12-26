@@ -3,10 +3,10 @@ title: Configuration
 description: Two environment variables, both optional
 ---
 
-| Variable                     | Purpose                                             | Default                                                                                                                                        |
-| ---------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `API_TESTING_MCP_DATA_DIR`   | Folder for the database, encryption key and reports | `/data` in the Docker image. For a native binary, the folder it was built in, or the system's application data folder if that no longer exists |
-| `API_TESTING_MCP_SECRET_KEY` | Fernet key that encrypts stored secrets             | Created in `.secret.key` in the data folder                                                                                                    |
+| Variable                     | Purpose                                             | Default                                                                                                                                                          |
+| ---------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_TESTING_MCP_DATA_DIR`   | Folder for the database, encryption key and reports | `/data` in the Docker image. For a native binary, the root of the repository it was built from, or the system's application data folder if that no longer exists |
+| `API_TESTING_MCP_SECRET_KEY` | Fernet key that encrypts stored secrets             | Created in `.secret.key` in the data folder                                                                                                                      |
 
 ## With a native binary
 

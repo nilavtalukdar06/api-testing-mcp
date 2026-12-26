@@ -1,0 +1,13 @@
+{
+  "name": "api-testing-mcp",
+  "private": true,
+  "workspaces": [
+    "apps/website"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace website",
+    "dev": "npm run dev --workspace website",
+    "format": "npm run format --workspace website",
+    "typecheck": "npm run typecheck --workspace website"
+  }
+}

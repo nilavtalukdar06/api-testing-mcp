@@ -39,7 +39,7 @@ The image is built for your computer's processor, whether that is amd64 or arm64
 cargo build --release
 ```
 
-The program is `target/release/api-testing-mcp`. It keeps its data in the folder it was built in. If you move or copy the program, set [`API_TESTING_MCP_DATA_DIR`](/docs/operations/configuration) so that the data has a fixed home.
+The program is `target/release/api-testing-mcp`. It keeps its data in the root of the repository it was built from. If you move or copy the program, set [`API_TESTING_MCP_DATA_DIR`](/docs/operations/configuration) so that the data has a fixed home.
 
 The native build is tested on macOS and Linux, not on Windows.
 

@@ -1,4 +1,4 @@
-import toolsJson from "../../../tests/data/tools.json";
+import toolsJson from "../../../server/tests/data/tools.json";
 
 type Schema = {
   type?: string | string[];

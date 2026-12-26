@@ -10,3 +10,5 @@
 .server.lock
 
 reports/
+
+/node_modules/

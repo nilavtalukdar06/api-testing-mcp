@@ -90,8 +90,8 @@ The image is built for your computer's processor, whether that is amd64 or arm64
 cargo build --release
 ```
 
-The program is `target/release/api-testing-mcp`. It keeps its data in the folder
-it was built in. If you move or copy the program, set
+The program is `target/release/api-testing-mcp`. It keeps its data in the
+root of the repository it was built from. If you move or copy the program, set
 [`API_TESTING_MCP_DATA_DIR`](#configuration) so that the data has a fixed home.
 The native build is tested on macOS and Linux, not on Windows.
 
@@ -377,7 +377,7 @@ Your MCP client shows each tool's description and parameters.
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `API_TESTING_MCP_DATA_DIR` | Folder for the database, encryption key and reports | `/data` in the Docker image. For a native binary, the folder it was built in, or the system's application data folder if that no longer exists |
+| `API_TESTING_MCP_DATA_DIR` | Folder for the database, encryption key and reports | `/data` in the Docker image. For a native binary, the root of the repository it was built from, or the system's application data folder if that no longer exists |
 | `API_TESTING_MCP_SECRET_KEY` | Fernet key that encrypts stored secrets | Created in `.secret.key` in the data folder |
 
 Set variables for a native binary like this:
@@ -470,6 +470,9 @@ Issues and pull requests are welcome. Please open an issue before a large change
 
 ### Development
 
+The repository is a monorepo: a Cargo workspace for the server and an npm
+workspace for the documentation site. Run all commands from the repository root.
+
 ```sh
 cargo test
 cargo test --test e2e
@@ -484,20 +487,40 @@ the `PATH`, an exported Postman collection is run too.
 ### Layout
 
 ```
-src/
-  tools/            MCP tools, one module per area
-  services/         The logic behind them
-  schemas/          Inputs and results
-  models.rs         Database tables
-  db.rs             The database and its upgrades
-migrations/         Database changes
-tests/e2e/          End-to-end tests, one module per area
-tests/data/         The agreed list of tools and database schema
+apps/server/        The MCP server (Rust)
+  src/
+    tools/          MCP tools, one module per area
+    services/       The logic behind them
+    schemas/        Inputs and results
+    models.rs       Database tables
+    db.rs           The database and its upgrades
+  migrations/       Database changes
+  tests/e2e/        End-to-end tests, one module per area
+  tests/data/       The agreed list of tools and database schema
+apps/website/       The documentation site
 plugins/            The Claude Code and Codex plugin
 .claude-plugin/     Claude Code marketplace
 .agents/plugins/    Codex marketplace
-website/            The documentation site (`npm install && npm run dev`)
+Cargo.toml          Cargo workspace
+package.json        npm workspace
+Dockerfile          The server's Docker image
 ```
+
+### Working on the website
+
+The site needs [Node.js](https://nodejs.org) 22.22 or newer. From the repository root:
+
+```sh
+npm install
+npm run dev         # start the site locally
+npm run typecheck
+npm run build       # write the static site to apps/website/build/client
+npm run format
+```
+
+Pages are MDX files in `apps/website/app/content/docs`. The site reads the tool
+list and the version number from `apps/server`, so it needs the whole repository
+to build.
 
 ### Changing tools or the database
 
@@ -508,14 +531,15 @@ difference:
 UPDATE_TOOLS=1 cargo test --test e2e tools_are
 ```
 
-To change the database, add an SQL file to `migrations/`, list it in `MIGRATIONS`
-in `src/db.rs`, and update `src/models.rs` and `tests/data/schema.sql`.
+To change the database, work in `apps/server`: add an SQL file to `migrations/`,
+list it in `MIGRATIONS` in `src/db.rs`, and update `src/models.rs` and
+`tests/data/schema.sql`.
 
 ### Releasing
 
-1. Set the new version in `Cargo.toml` and in both `plugin.json` files under
-   `plugins/api-testing/`.
-2. Run the checks above, and `docker build -t api-testing-mcp .`
+1. Set the new version in `apps/server/Cargo.toml` and in both `plugin.json`
+   files under `plugins/api-testing/`.
+2. Run the server and website checks above, and `docker build -t api-testing-mcp .`
 3. Commit, tag and push.
 
 ## License

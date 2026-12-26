@@ -1,8 +1,7 @@
 FROM rust:1.100-slim-trixie AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
-COPY migrations ./migrations
-COPY src ./src
+COPY apps/server ./apps/server
 RUN cargo build --release --locked && strip target/release/api-testing-mcp
 
 FROM debian:trixie-slim

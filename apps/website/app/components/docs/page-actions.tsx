@@ -28,8 +28,8 @@ export function PageActions({ slug }: { slug: string }) {
   const { copied, copy } = useCopy();
   const markdown = `/docs/${slug}.md`;
   const source = isToolPage(slug)
-    ? `${site.repo}/blob/main/tests/data/tools.json`
-    : `${site.repo}/blob/main/website/app/content/docs/${slug}.mdx`;
+    ? `${site.repo}/blob/main/apps/server/tests/data/tools.json`
+    : `${site.repo}/blob/main/apps/website/app/content/docs/${slug}.mdx`;
 
   async function copyPage() {
     const response = await fetch(markdown);

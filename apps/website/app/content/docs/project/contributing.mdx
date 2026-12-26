@@ -7,6 +7,8 @@ Issues and pull requests are welcome. Please open an issue before a large change
 
 ## Development
 
+The repository is a monorepo: a Cargo workspace for the server and an npm workspace for this site. Run all commands from the repository root.
+
 ```sh
 cargo test
 cargo test --test e2e
@@ -19,19 +21,23 @@ The end-to-end tests start the server against local mock APIs, each with a tempo
 ## Layout
 
 ```text title="Repository"
-src/
-  tools/            MCP tools, one module per area
-  services/         The logic behind them
-  schemas/          Inputs and results
-  models.rs         Database tables
-  db.rs             The database and its upgrades
-migrations/         Database changes
-tests/e2e/          End-to-end tests, one module per area
-tests/data/         The agreed list of tools and database schema
+apps/server/        The MCP server (Rust)
+  src/
+    tools/          MCP tools, one module per area
+    services/       The logic behind them
+    schemas/        Inputs and results
+    models.rs       Database tables
+    db.rs           The database and its upgrades
+  migrations/       Database changes
+  tests/e2e/        End-to-end tests, one module per area
+  tests/data/       The agreed list of tools and database schema
+apps/website/       This site
 plugins/            The Claude Code and Codex plugin
 .claude-plugin/     Claude Code marketplace
 .agents/plugins/    Codex marketplace
-website/            This site
+Cargo.toml          Cargo workspace
+package.json        npm workspace
+Dockerfile          The server's Docker image
 ```
 
 ## Changing tools
@@ -46,17 +52,21 @@ The [tool reference](/tools) on this site is built from the same list.
 
 ## Changing the database
 
-Add an SQL file to `migrations/`, list it in `MIGRATIONS` in `src/db.rs`, and update `src/models.rs` and `tests/data/schema.sql`.
+In `apps/server`, add an SQL file to `migrations/`, list it in `MIGRATIONS` in `src/db.rs`, and update `src/models.rs` and `tests/data/schema.sql`.
 
 ## Working on the site
 
+The site needs [Node.js](https://nodejs.org) 22.22 or newer. From the repository root:
+
 ```sh
-cd website
 npm install
-npm run dev
+npm run dev         # start the site locally
+npm run typecheck
+npm run build       # write the static site to apps/website/build/client
+npm run format
 ```
 
-Pages are MDX files in `website/app/content/docs`. The sidebar is in `website/app/lib/nav.ts`.
+Pages are MDX files in `apps/website/app/content/docs`. The sidebar is in `apps/website/app/lib/nav.ts`. The site reads the tool list and the version number from `apps/server`, so it needs the whole repository to build.
 
 ## License
 
