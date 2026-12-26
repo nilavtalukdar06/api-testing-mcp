@@ -17,7 +17,14 @@ The server writes errors to standard error, which most clients keep in their MCP
 
 ### No such image: api-testing-mcp
 
-Build it in the cloned folder:
+Download it and give it the short name:
+
+```sh
+docker pull nilavtalukdar1/api_testing_mcp:latest
+docker tag nilavtalukdar1/api_testing_mcp:latest api-testing-mcp
+```
+
+To build it yourself instead, run this in the cloned folder:
 
 ```sh
 docker build -t api-testing-mcp .
@@ -35,7 +42,7 @@ Inside a container, `localhost` is the container. Use `host.docker.internal` in 
 
 ### host.docker.internal fails on Linux
 
-The API must listen on an address other than `127.0.0.1`, such as `0.0.0.0`. Otherwise, use the [native binary](/docs/installation#build).
+The API must listen on an address other than `127.0.0.1`, such as `0.0.0.0`. Otherwise, use the [native binary](/docs/installation#get-the-server).
 
 ## Data
 

@@ -3,7 +3,7 @@ title: Other Clients
 description: Connect any client that starts local MCP servers
 ---
 
-Any client that starts stdio servers will work. [Build the Docker image](/docs/installation#build) first.
+Any client that starts stdio servers will work. [Get the Docker image](/docs/installation#get-the-server) first.
 
 ## Configuration
 
@@ -39,7 +39,7 @@ Each option matters:
 | ---------------------------------------------- | ------------------------------------------------------------- |
 | `-i`                                           | Required. The client talks to the server over standard input  |
 | `--rm`                                         | Removes the container when the client disconnects             |
-| `--pull=never`                                 | Uses only the image you built, and never downloads one        |
+| `--pull=never`                                 | Uses only the image on your computer, until you update it     |
 | `--add-host=host.docker.internal:host-gateway` | Lets the server reach your computer on Linux                  |
 | `-v api-testing-data:/data`                    | Keeps your data. Without it, everything is lost on disconnect |
 

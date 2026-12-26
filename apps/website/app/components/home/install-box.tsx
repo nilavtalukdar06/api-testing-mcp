@@ -1,12 +1,12 @@
 import { CopyButton } from "~/components/copy-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { dockerRun, site } from "~/lib/site";
+import { dockerRun } from "~/lib/site";
 
 const options = [
   {
-    title: "Build",
+    title: "Pull",
     command: "docker",
-    rest: ` build -t api-testing-mcp ${site.repo}.git`,
+    rest: " pull nilavtalukdar1/api_testing_mcp && docker tag nilavtalukdar1/api_testing_mcp api-testing-mcp",
   },
   {
     title: "Claude Code",
@@ -27,7 +27,7 @@ const options = [
 
 export function InstallBox() {
   return (
-    <Tabs defaultValue="Build" className="gap-0 border border-line-strong">
+    <Tabs defaultValue="Pull" className="gap-0 border border-line-strong">
       <TabsList
         variant="line"
         className="h-8.75! w-full scrollbar-none justify-start gap-8 overflow-x-auto border-b border-line-strong px-4 py-0"

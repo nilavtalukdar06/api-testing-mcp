@@ -57,32 +57,44 @@ and output. The server opens no network port.
 
 ## Requirements
 
-Git, and one of these:
+One of these:
 
 | Way to run | You need | Good for |
 | --- | --- | --- |
 | Docker image | Docker | Most users. No Rust toolchain needed |
-| Native binary | [Rust](https://rustup.rs) 1.89 or newer, and a C compiler | Contributors, and APIs that only listen on `localhost` |
+| Native binary | Git, [Rust](https://rustup.rs) 1.89 or newer, and a C compiler | Contributors, and APIs that only listen on `localhost` |
 
 ## Installation
 
-There is no published image or package. You clone the repository and build it
-yourself, which takes a few minutes the first time.
+The Docker image is on
+[Docker Hub](https://hub.docker.com/r/nilavtalukdar1/api_testing_mcp),
+for amd64 and arm64.
+
+To build the server yourself or to install a plugin, you also need the code:
 
 ```sh
 git clone https://github.com/nilavtalukdar06/api-testing-mcp.git
 cd api-testing-mcp
 ```
 
-Then build **one** of the following, from inside that folder.
+Then get **one** of the following.
 
 ### Docker image
+
+Download the published image and give it the short name that the commands and
+plugins here use:
+
+```sh
+docker pull nilavtalukdar1/api_testing_mcp:latest
+docker tag nilavtalukdar1/api_testing_mcp:latest api-testing-mcp
+```
+
+To build it yourself instead, for example to include your own changes, run this
+in the cloned folder. It takes a few minutes the first time:
 
 ```sh
 docker build -t api-testing-mcp .
 ```
-
-The image is built for your computer's processor, whether that is amd64 or arm64.
 
 ### Native binary
 
@@ -97,12 +109,22 @@ The native build is tested on macOS and Linux, not on Windows.
 
 ### Updating
 
+If you downloaded the image:
+
+```sh
+docker pull nilavtalukdar1/api_testing_mcp:latest
+docker tag nilavtalukdar1/api_testing_mcp:latest api-testing-mcp
+```
+
+If you built it, run this in the cloned folder:
+
 ```sh
 git pull
 docker build -t api-testing-mcp .
 ```
 
 For a native binary, run `cargo build --release` in place of the second command.
+If you use a plugin, run `git pull` in the cloned folder too.
 Then restart your MCP client. Your data is kept, and the database is upgraded if
 needed.
 
@@ -112,8 +134,8 @@ Use **one** of the two methods below. Using both registers the same server twice
 
 ### As a plugin
 
-The plugin configures the server for you. It runs the Docker image, so build that
-first.
+The plugin configures the server for you. It runs the Docker image, so
+[get that](#docker-image) first.
 
 Inside Claude Code, started in the cloned folder:
 
@@ -161,7 +183,7 @@ add it to the current project for yourself only. Check the result with
 
 To offer the server to everyone who works on a repository, commit a `.mcp.json`
 file at its root. Claude Code asks each person to approve it. Each person also
-needs to build the image.
+needs the image.
 
 ```json
 {
@@ -198,8 +220,8 @@ Use **one** of the two methods below.
 
 ### As a plugin
 
-The plugin configures the server for you. It runs the Docker image, so build that
-first. In the cloned folder:
+The plugin configures the server for you. It runs the Docker image, so
+[get that](#docker-image) first. In the cloned folder:
 
 ```sh
 codex plugin marketplace add ./
@@ -283,7 +305,7 @@ The Docker options matter:
 | --- | --- |
 | `-i` | Required. The client talks to the server over standard input |
 | `--rm` | Removes the container when the client disconnects |
-| `--pull=never` | Uses only the image you built, and never downloads one |
+| `--pull=never` | Uses only the image on your computer, so it changes only when you update it |
 | `--add-host=host.docker.internal:host-gateway` | Lets the server reach your computer on Linux |
 | `-v api-testing-data:/data` | Keeps your data. Without it, everything is lost on disconnect |
 
@@ -445,7 +467,7 @@ not in a public issue.
 | Problem | What to do |
 | --- | --- |
 | The server fails to connect | Check that Docker is running, then run the `docker run` command yourself with `-i`. It should wait for input without errors |
-| "No such image: api-testing-mcp" | Build it with `docker build -t api-testing-mcp .` in the cloned folder |
+| "No such image: api-testing-mcp" | [Download the image](#docker-image). After downloading, run the `docker tag` command too |
 | Requests to `localhost` fail under Docker | Inside a container, `localhost` is the container. Use `host.docker.internal` |
 | `host.docker.internal` fails on Linux | The API must listen on an address other than `127.0.0.1` |
 | Data disappears between sessions | Add `-v api-testing-data:/data` |
@@ -670,6 +692,13 @@ list it in `MIGRATIONS` in `src/db.rs`, and update `src/models.rs` and
    files under `plugins/api-testing/`.
 2. Run the server and website checks above, and `docker build -t api-testing-mcp .`
 3. Commit, tag and push.
+4. Publish the image to Docker Hub, for both processor types:
+
+   ```sh
+   docker buildx build --platform linux/amd64,linux/arm64 \
+     -t nilavtalukdar1/api_testing_mcp:<version> \
+     -t nilavtalukdar1/api_testing_mcp:latest --push .
+   ```
 
 ## License
 

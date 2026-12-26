@@ -1,36 +1,45 @@
 ---
 title: Installation
-description: Build the server with Docker or as a native binary
+description: Get the Docker image, or build a native binary
 ---
 
-There is no published image or package yet. You build the server yourself, which takes a few minutes the first time.
+The Docker image is on [Docker Hub](https://hub.docker.com/r/nilavtalukdar1/api_testing_mcp), for amd64 and arm64.
 
 ## Requirements
 
-You need Git and one of these:
+You need one of these:
 
-| Way to run    | You need                                                  | Good for                                               |
-| ------------- | --------------------------------------------------------- | ------------------------------------------------------ |
-| Docker image  | Docker                                                    | Most users. No Rust toolchain needed                   |
-| Native binary | [Rust](https://rustup.rs) 1.89 or newer, and a C compiler | Contributors, and APIs that only listen on `localhost` |
+| Way to run    | You need                                                       | Good for                                               |
+| ------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
+| Docker image  | Docker                                                         | Most users. No Rust toolchain needed                   |
+| Native binary | Git, [Rust](https://rustup.rs) 1.89 or newer, and a C compiler | Contributors, and APIs that only listen on `localhost` |
 
 ## Get the code
+
+You need the code only to build the server yourself or to install a plugin:
 
 ```sh
 git clone https://github.com/nilavtalukdar06/api-testing-mcp.git
 cd api-testing-mcp
 ```
 
-## Build
+## Get the server
 
 <Variants>
 <Variant of="docker">
 
+Download the published image and give it the short name that the commands and plugins here use:
+
+```sh
+docker pull nilavtalukdar1/api_testing_mcp:latest
+docker tag nilavtalukdar1/api_testing_mcp:latest api-testing-mcp
+```
+
+To build it yourself instead, for example to include your own changes, run this in the cloned folder. It takes a few minutes the first time:
+
 ```sh
 docker build -t api-testing-mcp .
 ```
-
-The image is built for your computer's processor, whether that is amd64 or arm64.
 
 </Variant>
 <Variant of="native">
@@ -64,10 +73,19 @@ Continue with the page for your client:
 
 ## Updating
 
-Run these in the cloned folder, then restart your MCP client:
+Update the server, then restart your MCP client. If you use a plugin, run `git pull` in the cloned folder too.
 
 <Variants>
 <Variant of="docker">
+
+If you downloaded the image:
+
+```sh
+docker pull nilavtalukdar1/api_testing_mcp:latest
+docker tag nilavtalukdar1/api_testing_mcp:latest api-testing-mcp
+```
+
+If you built it, run these in the cloned folder:
 
 ```sh
 git pull
@@ -76,6 +94,8 @@ docker build -t api-testing-mcp .
 
 </Variant>
 <Variant of="native">
+
+Run these in the cloned folder:
 
 ```sh
 git pull
