@@ -3,20 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run --hot src/index.ts",
+    "dev": "bun run --hot scripts/dev.ts",
     "ingest:docs": "node --env-file-if-exists=.env scripts/ingest-docs.ts",
     "test": "bun test",
     "typecheck": "tsc"
   },
   "dependencies": {
-    "hono": "^5.0.6"
+    "@ai-sdk/openai": "^4.0.144",
+    "@ai-sdk/xai": "^5.0.70",
+    "@qdrant/js-client-rest": "^1.21.0",
+    "ai": "^7.1.20",
+    "hono": "^5.0.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@chonkiejs/core": "^0.0.12",
     "@langchain/core": "^1.5.7",
     "@langchain/openai": "^1.9.1",
     "@langchain/qdrant": "^1.0.3",
-    "@qdrant/js-client-rest": "^1.21.0",
     "@types/bun": "^1.5.0",
     "@types/mdast": "^4.0.4",
     "github-slugger": "^2.0.0",

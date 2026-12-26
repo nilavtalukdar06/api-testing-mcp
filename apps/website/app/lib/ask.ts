@@ -1,12 +1,6 @@
-export function askUrl(
-  assistant: "claude" | "chatgpt",
-  slug: string,
-  question?: string,
-) {
+export function askUrl(assistant: "claude" | "chatgpt", slug: string) {
   const page = `${window.location.origin}/docs/${slug}.md`;
-  const prompt = question
-    ? `Read ${page} and use it to answer this question about API Testing MCP: ${question}`
-    : `Read ${page} so I can ask you questions about it.`;
+  const prompt = `Read ${page} so I can ask you questions about it.`;
   const base =
     assistant === "claude"
       ? "https://claude.ai/new?q="

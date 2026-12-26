@@ -7,6 +7,7 @@ import { SearchDialog } from "~/components/docs/search";
 import { Sidebar, SidebarContent } from "~/components/docs/sidebar";
 import { Toc, type TocItem } from "~/components/docs/toc";
 import { MobileHeader, TopNav } from "~/components/top-nav";
+import { chatApi } from "~/lib/chat";
 import { docPages } from "~/lib/nav";
 
 type PageInfo = { title: string; description: string; toc: TocItem[] };
@@ -104,7 +105,7 @@ export default function DocsLayout() {
         </div>
       </div>
       <SearchDialog open={searching} onOpenChange={setSearching} />
-      <AskAi slug={slug} />
+      {chatApi && <AskAi />}
     </div>
   );
 }

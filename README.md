@@ -500,9 +500,9 @@ apps/server/        The MCP server (Rust)
   tests/data/       The agreed list of tools and database schema
 apps/website/       The documentation site
 apps/api/           An HTTP API (Hono and Bun), deployed to Vercel
-  src/              Routes
-  scripts/          Indexes the documentation in Qdrant
-  tests/            Tests for both
+  src/              Routes, and the documentation chatbot
+  scripts/          The local server, and indexing the documentation in Qdrant
+  tests/            Tests for the routes, the chatbot and the indexing
 plugins/            The Claude Code and Codex plugin
 .claude-plugin/     Claude Code marketplace
 .agents/plugins/    Codex marketplace
@@ -538,8 +538,9 @@ your APIs.
 | --- | --- |
 | `GET /` | The service name |
 | `GET /health` | `{"status":"ok"}` |
+| `POST /chat` | A streamed answer from the documentation chatbot |
 
-Routes are in `apps/api/src/index.ts`. There is no authentication or CORS setup.
+Routes are in `apps/api/src/index.ts`. There is no authentication.
 
 ```sh
 cd apps/api
@@ -587,6 +588,48 @@ Each point in Qdrant holds the text in `content`, and the page's `title`,
 `description`, `heading`, `slug` and `url` in `metadata`. The collection must use
 1536-dimension vectors. The script creates it if it does not exist. The script is
 not part of the deployed API.
+
+#### Documentation chatbot
+
+The **Ask AI** button on the documentation site opens a chatbot. The site sends the
+question to `POST /chat`, which finds the closest passages in Qdrant and streams an
+answer from Grok with links to its sources. It uses the
+[AI SDK](https://ai-sdk.dev) and [AI Elements](https://elements.ai-sdk.dev).
+
+1. [Index the documentation](#indexing-the-documentation), so that there is
+   something to search.
+2. Add `XAI_API_KEY` to `apps/api/.env`, with a key from the
+   [xAI console](https://console.x.ai).
+3. Run `bun run dev` in `apps/api`, and `npm run dev` in the repository root.
+
+When you deploy, set these variables:
+
+| Where | Variable | Value |
+| --- | --- | --- |
+| API | `XAI_API_KEY`, `OPENAI_API_KEY` | Your keys |
+| API | `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION` | The same as for indexing. The server must be reachable from the internet |
+| Website, when it is built | `VITE_API_URL` | The address of the API, without a slash at the end |
+
+Without `VITE_API_URL`, the built site has no **Ask AI** button.
+
+Any website or script can call `/chat`, and each question costs you money. Before you publish it, add a rate limit for `/chat`
+in Vercel's firewall and a spending limit in the xAI and OpenAI consoles.
+
+The model is set in `apps/api/src/index.ts`, and its instructions and limits in
+`apps/api/src/chat.ts`. A question can have up to 2,000 characters, and the model
+sees the last 9 messages. The chatbot only knows the indexed pages, so index them
+again after changing them. For the parameters of a tool, it links to the tool
+reference.
+
+Questions go to OpenAI, to find the passages, and to xAI, with the recent messages,
+to write the answer. The API does not save conversations, and asks xAI not to store
+them.
+
+| Problem | What to do |
+| --- | --- |
+| There is no **Ask AI** button | Set `VITE_API_URL` and build the site again |
+| "The question could not be answered" | Check that the API is running, then read its log. A missing or wrong key is the usual cause |
+| Answers say the documentation does not cover something it does | Index the documentation again |
 
 ### Changing tools or the database
 
