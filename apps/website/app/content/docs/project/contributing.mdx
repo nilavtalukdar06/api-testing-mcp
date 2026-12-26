@@ -33,6 +33,9 @@ apps/server/        The MCP server (Rust)
   tests/data/       The agreed list of tools and database schema
 apps/website/       This site
 apps/api/           An HTTP API (Hono and Bun), deployed to Vercel
+  src/              Routes
+  scripts/          Indexes the documentation in Qdrant
+  tests/            Tests for both
 plugins/            The Claude Code and Codex plugin
 .claude-plugin/     Claude Code marketplace
 .agents/plugins/    Codex marketplace
@@ -91,6 +94,27 @@ bun run typecheck
 To deploy it, import the repository in Vercel and set the **Root Directory** to `apps/api`. The first deployment goes to production. `apps/api/vercel.json` selects Vercel's Bun runtime, which is in beta. Remove `bunVersion` to use Node.js instead.
 
 Keep `typeRoots` in `apps/api/tsconfig.json`. Vercel's build cannot find Bun's types without it.
+
+### Indexing the documentation
+
+A script splits the pages in `apps/website/app/content/docs` into chunks, creates embeddings with OpenAI's `text-embedding-3-small`, and stores them in [Qdrant](https://qdrant.tech). It needs Node.js 22.18 or newer. In `apps/api`:
+
+```sh
+cp .env.example .env   # then fill in the keys
+bun install
+bun run ingest:docs
+```
+
+| Variable            | Purpose                                 |
+| ------------------- | --------------------------------------- |
+| `OPENAI_API_KEY`    | Your OpenAI key                         |
+| `QDRANT_URL`        | The address of your Qdrant server       |
+| `QDRANT_API_KEY`    | Only if your Qdrant server asks for one |
+| `QDRANT_COLLECTION` | Defaults to `api-testing-docs`          |
+
+Pages are split at their headings. [Chonkie](https://github.com/chonkie-inc/chonkiejs) then splits longer sections where the meaning changes, and [LangChain](https://js.langchain.com) creates the embeddings and stores them. Code blocks and tables stay whole. Run the script again after changing the pages: it replaces the chunks that changed and removes old ones. The tool reference is not included.
+
+Each point in Qdrant holds the text in `content`, and the page's `title`, `description`, `heading`, `slug` and `url` in `metadata`. The collection must use 1536-dimension vectors. The script creates it if it does not exist. The script is not part of the deployed API.
 
 ## License
 

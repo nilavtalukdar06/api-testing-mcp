@@ -1,5 +1,5 @@
 {
-  "include": ["src", "tests"],
+  "include": ["scripts", "src", "tests"],
   "compilerOptions": {
     "lib": ["ES2023"],
     "types": ["bun"],
@@ -8,6 +8,8 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "noEmit": true,
     "skipLibCheck": true,
     "strict": true

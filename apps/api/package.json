@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
+    "ingest:docs": "node --env-file-if-exists=.env scripts/ingest-docs.ts",
     "test": "bun test",
     "typecheck": "tsc"
   },
@@ -11,7 +12,21 @@
     "hono": "^5.0.6"
   },
   "devDependencies": {
+    "@chonkiejs/core": "^0.0.12",
+    "@langchain/core": "^1.5.7",
+    "@langchain/openai": "^1.9.1",
+    "@langchain/qdrant": "^1.0.3",
+    "@qdrant/js-client-rest": "^1.21.0",
     "@types/bun": "^1.5.0",
-    "typescript": "^7.1.2"
+    "@types/mdast": "^4.0.4",
+    "github-slugger": "^2.0.0",
+    "gray-matter": "^4.0.3",
+    "mdast-util-to-string": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "typescript": "^7.1.2",
+    "unified": "^11.0.5",
+    "uuid": "^14.0.3"
   }
 }
