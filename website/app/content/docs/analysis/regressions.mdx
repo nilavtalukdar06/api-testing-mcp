@@ -1,0 +1,39 @@
+---
+title: Regressions
+description: Compare a run with one that you know was good
+---
+
+A baseline is a snapshot of a suite run. Later runs of the same suite can be compared with it.
+
+## Save a baseline
+
+`create_baseline` keeps the status and body of every step in the cases that passed. Cases that did not pass are left out and listed in the result. A suite can have several baselines, so you can keep one per release.
+
+## Compare a run
+
+`detect_regressions` compares a finished run with a baseline and reports three kinds of change:
+
+| Type              | Reported when                                     |
+| ----------------- | ------------------------------------------------- |
+| `status_change`   | A step's status code is different                 |
+| `schema_change`   | A field was removed or added, or its type changed |
+| `behavior_change` | The case passed in the baseline but fails now     |
+
+**Changed values alone are not reported.** New IDs, times and counts are normal, so only the shape of the body is compared.
+
+## Severity
+
+| Severity | Examples                                                                      |
+| -------- | ----------------------------------------------------------------------------- |
+| Critical | A step now returns a 5xx, or a security test's request is now accepted        |
+| High     | A successful step now returns a 4xx, a field was removed, or its type changed |
+| Medium   | An error status changed to another one                                        |
+| Low      | A field was added                                                             |
+
+A `behavior_change` has the priority of its test case.
+
+## Good to know
+
+- Cases that are in the baseline but not in the run are listed under `not_compared`.
+- If the two runs used different environments, a note says so.
+- Bodies that are too large to store in full are not compared.

@@ -1,0 +1,38 @@
+---
+title: How It Works
+description: The parts of the system and what happens during a session
+---
+
+Your MCP client starts the server when it needs it, and talks to it over standard input and output. The server sends HTTP requests to your API and keeps everything it learns in one data folder.
+
+```text title="Architecture"
+Your agent  <── MCP over stdio ──>  api-testing-mcp  <── HTTP ──>  Your API
+                                          │
+                                     data folder
+                          database, encryption key, reports
+```
+
+## The usual flow
+
+1. **Register** an API and an environment. An environment is a base URL with its own variables and credentials.
+2. **Discover** its endpoints from the OpenAPI or Swagger document.
+3. **Generate** test cases for the endpoints you care about, and save them as a suite.
+4. **Run** the suite. Each request, response and assertion is stored.
+5. **Analyze** the failures, which are grouped by probable cause.
+6. **Save a baseline** when the results are good, and compare later runs with it.
+
+## What is stored
+
+| Record        | Contains                                              |
+| ------------- | ----------------------------------------------------- |
+| API           | Name, base URL, spec URL and environments             |
+| Specification | The discovered document and its endpoints             |
+| Suite         | Test cases, each with one or more steps               |
+| Execution     | The results of one run, step by step                  |
+| Baseline      | Statuses and response bodies of the cases that passed |
+
+Everything lives in a SQLite database on your computer. See [Data & Backups](/docs/operations/data-and-backups).
+
+## Long runs
+
+A run does not have to finish within one tool call. The run tools wait for 30 seconds by default, then return while the run continues in the background. The agent checks on it with `get_test_results`.

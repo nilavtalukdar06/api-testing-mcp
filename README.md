@@ -496,6 +496,7 @@ tests/data/         The agreed list of tools and database schema
 plugins/            The Claude Code and Codex plugin
 .claude-plugin/     Claude Code marketplace
 .agents/plugins/    Codex marketplace
+website/            The documentation site (`npm install && npm run dev`)
 ```
 
 ### Changing tools or the database

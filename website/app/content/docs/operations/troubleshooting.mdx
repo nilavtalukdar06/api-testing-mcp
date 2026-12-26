@@ -1,0 +1,56 @@
+---
+title: Troubleshooting
+description: Common problems and how to solve them
+---
+
+## Connecting
+
+### The server fails to connect
+
+Check that Docker is running. Then run the command yourself. It should wait for input without errors:
+
+```sh
+docker run -i --rm --pull=never --add-host=host.docker.internal:host-gateway -v api-testing-data:/data api-testing-mcp
+```
+
+The server writes errors to standard error, which most clients keep in their MCP logs.
+
+### No such image: api-testing-mcp
+
+Build it in the cloned folder:
+
+```sh
+docker build -t api-testing-mcp .
+```
+
+### Windows cannot run the image
+
+Switch Docker Desktop to Linux containers.
+
+## Reaching your API
+
+### Requests to localhost fail under Docker
+
+Inside a container, `localhost` is the container. Use `host.docker.internal` in the base URL instead.
+
+### host.docker.internal fails on Linux
+
+The API must listen on an address other than `127.0.0.1`, such as `0.0.0.0`. Otherwise, use the [native binary](/docs/installation#build).
+
+## Data
+
+### Data disappears between sessions
+
+Add `-v api-testing-data:/data` to the Docker command.
+
+### Permission denied with a folder mounted at /data on Linux
+
+Add `--user "$(id -u):$(id -g)"` to the Docker command.
+
+### This value was stored with a different encryption key
+
+Restore the original `.secret.key`, or set the credentials and secrets again.
+
+## Still stuck
+
+Search the [issues](https://github.com/nilavtalukdar06/api-testing-mcp/issues) or open a new one. Leave out tokens and other secrets.

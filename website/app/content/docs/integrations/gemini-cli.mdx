@@ -1,0 +1,38 @@
+---
+title: Gemini CLI
+description: Add the server to Gemini CLI's settings
+---
+
+[Build the Docker image](/docs/installation#build) first.
+
+## Configuration
+
+Add the server to `~/.gemini/settings.json`, or to `.gemini/settings.json` in one project:
+
+```json title="~/.gemini/settings.json"
+{
+  "mcpServers": {
+    "api-testing": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--pull=never",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "api-testing-data:/data",
+        "api-testing-mcp"
+      ]
+    }
+  }
+}
+```
+
+For a native binary, set `command` to its absolute path and leave `args` out.
+
+## Check the connection
+
+Restart Gemini CLI and run `/mcp`. It lists the server and its tools.
+
+See [Gemini CLI's MCP documentation](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md) for timeouts and other options.

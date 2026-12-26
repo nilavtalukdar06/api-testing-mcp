@@ -1,0 +1,36 @@
+---
+title: OpenCode
+description: Add the server to OpenCode's configuration
+---
+
+[Build the Docker image](/docs/installation#build) first.
+
+## Configuration
+
+OpenCode takes the program and its arguments as one list:
+
+```jsonc title="opencode.jsonc"
+{
+  "mcp": {
+    "api-testing": {
+      "type": "local",
+      "command": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "--pull=never",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "api-testing-data:/data",
+        "api-testing-mcp",
+      ],
+      "enabled": true,
+    },
+  },
+}
+```
+
+For a native binary, give its absolute path as the only item of `command`.
+
+See [OpenCode's MCP documentation](https://opencode.ai/docs/mcp-servers/) for its other options.

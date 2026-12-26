@@ -1,0 +1,38 @@
+---
+title: Data & Backups
+description: What the server stores, and how to copy it
+---
+
+The data folder holds:
+
+| File                      | Contents                                      |
+| ------------------------- | --------------------------------------------- |
+| `app.db`                  | APIs, environments, specs, suites and results |
+| `.secret.key`             | The key for stored secrets                    |
+| `reports/`                | Reports and exports                           |
+| `app.before-<version>.db` | A copy made before a database upgrade         |
+
+## Back up a Docker volume
+
+This also works to read a report:
+
+```sh
+docker create --name api-testing-backup -v api-testing-data:/data api-testing-mcp
+docker cp api-testing-backup:/data ./api-testing-backup
+docker rm api-testing-backup
+```
+
+> [!WARNING]
+> The copy includes the encryption key, so store it as carefully as a password. Without `.secret.key`, stored secrets cannot be read.
+
+## Upgrades
+
+The server creates and upgrades the database when it starts, so an upgrade needs no extra step. To upgrade only, start the image without `-i`:
+
+```sh
+docker run --rm -v api-testing-data:/data api-testing-mcp
+```
+
+## Free up space
+
+`clear_history` deletes finished runs, single requests and report files older than a number of days. Suites and baselines are kept.

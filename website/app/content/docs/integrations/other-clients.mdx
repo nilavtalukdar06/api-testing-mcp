@@ -1,0 +1,48 @@
+---
+title: Other Clients
+description: Connect any client that starts local MCP servers
+---
+
+Any client that starts stdio servers will work. [Build the Docker image](/docs/installation#build) first.
+
+## Configuration
+
+Most clients use this form:
+
+```json
+{
+  "mcpServers": {
+    "api-testing": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--pull=never",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "api-testing-data:/data",
+        "api-testing-mcp"
+      ]
+    }
+  }
+}
+```
+
+For a native binary, set `command` to its absolute path and leave `args` out.
+
+## The Docker options
+
+Each option matters:
+
+| Option                                         | Why                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| `-i`                                           | Required. The client talks to the server over standard input  |
+| `--rm`                                         | Removes the container when the client disconnects             |
+| `--pull=never`                                 | Uses only the image you built, and never downloads one        |
+| `--add-host=host.docker.internal:host-gateway` | Lets the server reach your computer on Linux                  |
+| `-v api-testing-data:/data`                    | Keeps your data. Without it, everything is lost on disconnect |
+
+## Several clients at once
+
+Clients that use the same data folder share the same APIs, suites and results. You can generate tests in one and run them from another.

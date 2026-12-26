@@ -1,0 +1,77 @@
+---
+title: Quick Start
+description: From a running API to a tested one, in seven prompts
+---
+
+You need the server [installed](/docs/installation) and connected to your agent, and an API running in development. The examples use an API on port 8000.
+
+Ask your agent in plain words. The tools it uses are named below each prompt.
+
+> [!NOTE]
+> With Docker, your computer is `host.docker.internal`, as in the prompt below. With a native binary, use `http://localhost:8000` instead.
+
+## Register the API
+
+```text title="Prompt"
+Register my API at http://host.docker.internal:8000 as "shop",
+with a development environment.
+```
+
+Uses `register_api` and `register_environment`.
+
+## Discover its endpoints
+
+```text title="Prompt"
+Discover its endpoints.
+```
+
+Uses `discover_api` and `list_endpoints`. If the document is not in one of the [usual places](/docs/concepts/discovery#where-it-looks), give its URL.
+
+## Add credentials
+
+```text title="Prompt"
+Use this bearer token for requests: …
+```
+
+Uses `configure_auth`. The token is encrypted in the database and masked in results. Skip this if your API needs no login.
+
+## Generate tests
+
+```text title="Prompt"
+Generate happy path, edge case and security tests for the orders
+endpoints, and save them as a suite called "orders".
+```
+
+Uses `generate_test_cases` and `save_test_suite`. Generating sends nothing. Some tests ask for values, such as `{{product_id}}`, and the agent will tell you which.
+
+## Run and explain
+
+```text title="Prompt"
+Run the suite and explain any failures.
+```
+
+Uses `run_test_suite` and `analyze_failure`.
+
+## Save a baseline
+
+```text title="Prompt"
+Save this run as a baseline.
+```
+
+Uses `create_baseline`. It keeps the cases that passed.
+
+## Find regressions
+
+After you change your API:
+
+```text title="Prompt"
+Run the suite again and tell me what regressed.
+```
+
+Uses `run_test_suite` and `detect_regressions`.
+
+## Next steps
+
+- [Pass values between steps](/docs/concepts/variables)
+- [Create and remove test data](/docs/testing/setup-and-cleanup)
+- [Export the suite to Postman or CI](/docs/analysis/reports-and-exports)

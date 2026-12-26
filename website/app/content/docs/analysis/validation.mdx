@@ -1,0 +1,34 @@
+---
+title: Validation
+description: Check one response in detail
+---
+
+These tools work on a request you already sent with `execute_request`. They send nothing themselves.
+
+## Against the API's own document
+
+`validate_api_contract` checks a response's status, content type and body against the discovered OpenAPI or Swagger document. It finds the matching operation by itself and lists each violation with its place in the response.
+
+This shows where the document and the API disagree. Either can be the one that is wrong.
+
+## Against a schema
+
+`validate_response_schema` checks the body against a JSON Schema that you supply. References to URLs are not fetched.
+
+## Against assertions
+
+`assert_response` runs [assertions](/docs/testing/assertions) on the response.
+
+## Against another response
+
+`compare_responses` lists the differences between two responses, in status, headers and body. Headers that normally vary, such as `date` and `etag`, are left out. Use `ignore` for other paths that you expect to differ:
+
+```json title="compare_responses"
+{
+  "execution_id_1": "5c1e…",
+  "execution_id_2": "a87d…",
+  "ignore": ["body.created_at", "body.items[*].id", "headers.server"]
+}
+```
+
+This is useful to compare two environments, or the same request before and after a change.

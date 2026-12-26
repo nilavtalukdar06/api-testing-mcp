@@ -1,0 +1,24 @@
+---
+title: Changelog
+description: What changed, newest first
+---
+
+## 0.1.0
+
+The first version. It has not been published as a release, so you [build it yourself](/docs/installation).
+
+### A single Rust binary
+
+The server was first written in Python and has been ported to Rust. It is now one program with an embedded database, and needs no language runtime to run.
+
+### Added
+
+- Discovery from OpenAPI 3.x and Swagger 2.0 documents
+- Test generation for successful calls, edge cases, security checks and workflows
+- Test runs with setup and cleanup phases
+- Failure analysis, baselines and regression detection
+- Validation against schemas, assertions and the API's own document
+- Reports in Markdown, JSON and JUnit XML, and export to Postman
+- Plugins for Claude Code and Codex
+- Runs that were cut off are marked as cancelled when the server next starts
+- Tool results are checked against their published schemas in the end-to-end tests

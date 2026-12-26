@@ -1,0 +1,59 @@
+---
+title: Generating Tests
+description: Turn an OpenAPI document into test cases
+---
+
+The generation tools build test cases from the schemas in your API's document. They need a [discovered](/docs/concepts/discovery) API. **Generating sends nothing and saves nothing.** Keep the cases you want with `save_test_suite`.
+
+`generate_test_cases` covers several endpoints and types at once. The other tools focus on one endpoint or one workflow.
+
+## Happy path
+
+A valid request for each endpoint, built from the examples and types in its schema, that expects a successful status.
+
+## Edge cases
+
+`generate_edge_cases` breaks one thing at a time and expects the API to refuse it:
+
+- A required field or parameter that is missing
+- A value of the wrong type, or outside an `enum`
+- Numbers just below the minimum or above the maximum
+- Text and lists that are too short or too long
+- Invalid emails, UUIDs, dates, URIs and IP addresses
+- A malformed JSON body
+
+It also tests values exactly **at** the limits, which should be accepted.
+
+## Security
+
+`generate_security_tests` works on endpoints that declare security in the document. It checks that they refuse a request:
+
+- Without credentials
+- With an invalid API key, or wrong basic credentials
+- With an invalid or expired token
+- With an unsigned token (`alg=none`)
+- With a malformed `Authorization` header
+
+It also checks access rights. A caller should not reach another user's resource, for which you set a variable such as `{{other_user_order_id}}`. And extra fields such as `role: "admin"` in a body should have no effect.
+
+> [!NOTE]
+> These are checks for common mistakes. They do not replace a security review.
+
+## Workflows
+
+`generate_workflow_tests` builds one test with several steps from a description, and passes IDs and tokens between them:
+
+```text title="Prompt"
+Generate a workflow test: log in, then create an order,
+then get the order, then delete it.
+```
+
+Endpoints are matched by keywords, so check the ones it chose. Name an exact endpoint with its method and path, such as `POST /orders`.
+
+## Values you need to supply
+
+A generated case lists the variables it needs in `requires_variables`. Set them with `set_request_variables`, or let a [setup case](/docs/testing/setup-and-cleanup) create the records and extract their IDs.
+
+## Coverage
+
+`get_test_coverage` shows which endpoints have saved tests, which have none, and which types of test are missing.

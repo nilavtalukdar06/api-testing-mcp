@@ -1,0 +1,34 @@
+---
+title: Failure Analysis
+description: Tell a bug in the API from a mistake in the test
+---
+
+`analyze_failure` groups a run's failures by probable cause. Each group says whether the API is likely at fault, how serious it is, and what to do next. Likely API defects come first.
+
+`get_failure_details` goes deeper into one test case: its full requests, responses and assertions, and its recent history. A mix of passes and failures there suggests a flaky test.
+
+## Likely API defects
+
+| Cause               | Severity | What happened                                                     |
+| ------------------- | -------- | ----------------------------------------------------------------- |
+| `security_gap`      | Critical | A request that should have been refused or sanitised was accepted |
+| `server_error`      | High     | The API returned a 5xx, usually an unhandled exception            |
+| `timeout`           | High     | The API did not answer in time                                    |
+| `validation_gap`    | Medium   | Invalid input was accepted                                        |
+| `response_mismatch` | Medium   | The status was as expected but the content was not                |
+| `unexpected_status` | Medium   | The API answered with a status the test did not expect            |
+
+## Likely test setup problems
+
+| Cause               | Severity | What to check                                                             |
+| ------------------- | -------- | ------------------------------------------------------------------------- |
+| `authentication`    | High     | The credentials in `configure_auth`, and that any token is current        |
+| `rejected_request`  | Medium   | The test data. The API may have a rule that the document does not mention |
+| `not_found`         | Medium   | The URL, the ID variables and the environment's base URL                  |
+| `extraction_failed` | Medium   | The step's `extract` expression                                           |
+| `missing_variable`  | Low      | Set the variable with `set_request_variables`                             |
+| `unreachable`       | Low      | That the API is running, and the environment's base URL                   |
+| `request_error`     | Low      | The error message and the configuration                                   |
+
+> [!NOTE]
+> The cause is worked out from the status, the assertions and the type of test. It is a well-founded guess, so read the evidence that comes with it before you change code.

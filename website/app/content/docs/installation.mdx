@@ -1,0 +1,88 @@
+---
+title: Installation
+description: Build the server with Docker or as a native binary
+---
+
+There is no published image or package yet. You build the server yourself, which takes a few minutes the first time.
+
+## Requirements
+
+You need Git and one of these:
+
+| Way to run    | You need                                                  | Good for                                               |
+| ------------- | --------------------------------------------------------- | ------------------------------------------------------ |
+| Docker image  | Docker                                                    | Most users. No Rust toolchain needed                   |
+| Native binary | [Rust](https://rustup.rs) 1.89 or newer, and a C compiler | Contributors, and APIs that only listen on `localhost` |
+
+## Get the code
+
+```sh
+git clone https://github.com/nilavtalukdar06/api-testing-mcp.git
+cd api-testing-mcp
+```
+
+## Build
+
+<Variants>
+<Variant of="docker">
+
+```sh
+docker build -t api-testing-mcp .
+```
+
+The image is built for your computer's processor, whether that is amd64 or arm64.
+
+</Variant>
+<Variant of="native">
+
+```sh
+cargo build --release
+```
+
+The program is `target/release/api-testing-mcp`. It keeps its data in the folder it was built in. If you move or copy the program, set [`API_TESTING_MCP_DATA_DIR`](/docs/operations/configuration) so that the data has a fixed home.
+
+The native build is tested on macOS and Linux, not on Windows.
+
+</Variant>
+</Variants>
+
+If you do not need the plugins, Docker can also build straight from GitHub, without a clone:
+
+```sh
+docker build -t api-testing-mcp https://github.com/nilavtalukdar06/api-testing-mcp.git
+```
+
+## Connect your client
+
+Continue with the page for your client:
+
+- [Claude Code](/docs/integrations/claude-code)
+- [Codex](/docs/integrations/codex)
+- [Cursor](/docs/integrations/cursor)
+- [VS Code](/docs/integrations/vs-code)
+- [Another MCP client](/docs/integrations/other-clients)
+
+## Updating
+
+Run these in the cloned folder, then restart your MCP client:
+
+<Variants>
+<Variant of="docker">
+
+```sh
+git pull
+docker build -t api-testing-mcp .
+```
+
+</Variant>
+<Variant of="native">
+
+```sh
+git pull
+cargo build --release
+```
+
+</Variant>
+</Variants>
+
+Your data is kept, and the database is upgraded if needed. The server makes a copy of the database before an upgrade.

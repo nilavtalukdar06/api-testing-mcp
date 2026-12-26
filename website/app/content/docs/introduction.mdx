@@ -1,0 +1,40 @@
+---
+title: Introduction
+description: An MCP server that lets AI coding agents test backend APIs
+---
+
+API Testing MCP gives your coding agent the tools to test a backend. It reads the API's OpenAPI or Swagger document, generates test cases, runs them, explains the failures and compares runs to find regressions.
+
+It works with:
+
+- **Claude Code and Codex**, with a plugin for each
+- **Any other MCP client** that can start a local server
+
+It is a single Rust program with an embedded SQLite database. There is no account, no hosted service and no open port.
+
+> [!WARNING]
+> Tests send real requests, including `POST`, `PUT` and `DELETE`. Point the server at a development or staging environment, not at production.
+
+## What it does
+
+| Area                                                      | What you get                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [Discovery](/docs/concepts/discovery)                     | Endpoints and schemas from OpenAPI 3.x and Swagger 2.0, in JSON or YAML |
+| [Test generation](/docs/testing/generating-tests)         | Successful calls, edge cases, security checks and multi-step workflows  |
+| [Test runs](/docs/testing/running-tests)                  | Setup and cleanup phases, assertions, and values passed between steps   |
+| [Failure analysis](/docs/analysis/failures)               | Likely API defects, separated from mistakes in the test setup           |
+| [Regressions](/docs/analysis/regressions)                 | Differences from a saved baseline                                       |
+| [Reports and exports](/docs/analysis/reports-and-exports) | Markdown, JSON, JUnit XML and Postman v2.1                              |
+| [Secrets](/docs/operations/security)                      | Encrypted at rest and masked in results                                 |
+
+## Who does what
+
+You ask for an outcome in plain words. Your agent decides which [tools](/tools) to call. The server does the exact work: it parses the spec, builds the requests, checks the responses and keeps the history.
+
+This split matters for repeatable results. A saved suite runs the same requests and assertions every time, whichever agent or model starts it.
+
+## Next steps
+
+- [Install the server](/docs/installation)
+- [Go from nothing to a tested API](/docs/quick-start)
+- [See how the parts fit together](/docs/how-it-works)

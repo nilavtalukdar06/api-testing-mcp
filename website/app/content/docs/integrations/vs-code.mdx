@@ -1,0 +1,43 @@
+---
+title: VS Code
+description: Add the server to GitHub Copilot in VS Code
+---
+
+[Build the Docker image](/docs/installation#build) first.
+
+## Configuration
+
+Copilot in VS Code reads servers from these files:
+
+| File                              | Available in        |
+| --------------------------------- | ------------------- |
+| `.mcp.json` at the workspace root | That workspace      |
+| `~/.copilot/mcp-config.json`      | All your workspaces |
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "api-testing": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--pull=never",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "api-testing-data:/data",
+        "api-testing-mcp"
+      ]
+    }
+  }
+}
+```
+
+For a native binary, set `command` to its absolute path and leave `args` out.
+
+> [!NOTE]
+> Older guides use `.vscode/mcp.json`, which has a different format with a top-level `servers` object. VS Code's documentation recommends the files above for new setups.
+
+See [VS Code's MCP reference](https://code.visualstudio.com/docs/copilot/reference/mcp-configuration) for every field.

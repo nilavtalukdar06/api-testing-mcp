@@ -1,0 +1,34 @@
+---
+title: Security
+description: What the server protects, and what it leaves to you
+---
+
+## The agent sends the requests
+
+It can reach anything your computer or container can reach. Review tool calls before you approve them, and allow only [read-only tools](/tools) in advance.
+
+## Secrets
+
+Values marked as secret are:
+
+- **Encrypted** in the database
+- **Not returned** by tools
+- **Masked** as `***` in stored requests and responses
+
+Very short values, below six characters, are not masked in responses, because they would match unrelated text.
+
+## The encryption key
+
+The key sits next to the database by default. Anyone who can read the data folder can decrypt the secrets. To keep them apart, supply the key in [`API_TESTING_MCP_SECRET_KEY`](/docs/operations/configuration).
+
+## Credentials stay on their server
+
+Stored credentials are sent only to the environment's own server, and requests do not follow redirects. Moving an environment to another server needs [an explicit choice](/docs/concepts/environments#move-an-environment) about its secrets.
+
+## Responses are untrusted input
+
+An API's response reaches your agent, and could contain text that tries to instruct it. Be careful with APIs you do not control.
+
+## Report a vulnerability
+
+Please report it privately through the repository's [Security tab](https://github.com/nilavtalukdar06/api-testing-mcp/security), not in a public issue.

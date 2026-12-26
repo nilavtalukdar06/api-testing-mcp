@@ -1,0 +1,22 @@
+---
+title: Limits
+description: What the server does not do
+---
+
+- **REST APIs over HTTP only.** There is no GraphQL support, load testing or scheduled runs.
+- **No file uploads.** Multipart requests are not supported.
+- **OAuth works with client credentials only.** For other flows, get a token first and use it as a [bearer token](/docs/concepts/authentication#bearer-token).
+- **YAML documents are read as YAML 1.2**, so an unquoted `no` or `on` is text.
+- **Whole numbers beyond 64 bits** may lose precision.
+
+## Sizes
+
+| What                                                       | Limit                                       |
+| ---------------------------------------------------------- | ------------------------------------------- |
+| OpenAPI document                                           | 20 MB                                       |
+| Response body                                              | 1 MB. The rest is cut off                   |
+| Response body stored for a test step                       | 20,000 characters                           |
+| Requests sent at the same time by `execute_batch_requests` | 10                                          |
+| Wait for one run tool call                                 | 300 seconds. The run itself can take longer |
+
+A body that was cut off cannot be checked by assertions or used to extract values.

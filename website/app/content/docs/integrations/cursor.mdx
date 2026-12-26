@@ -1,0 +1,43 @@
+---
+title: Cursor
+description: Add the server to Cursor's MCP configuration
+---
+
+[Build the Docker image](/docs/installation#build) first.
+
+## Configuration
+
+Add the server to one of these files:
+
+| File                 | Available in                 |
+| -------------------- | ---------------------------- |
+| `~/.cursor/mcp.json` | All your projects            |
+| `.cursor/mcp.json`   | The project that contains it |
+
+```json title="~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "api-testing": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--pull=never",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "api-testing-data:/data",
+        "api-testing-mcp"
+      ]
+    }
+  }
+}
+```
+
+For a native binary, set `command` to its absolute path and leave `args` out.
+
+## Check the connection
+
+Open Cursor's settings and find the MCP servers. `api-testing` should be listed with its 53 tools. Then ask the agent to list your registered APIs.
+
+See [Cursor's MCP documentation](https://cursor.com/docs/mcp) for its other options.

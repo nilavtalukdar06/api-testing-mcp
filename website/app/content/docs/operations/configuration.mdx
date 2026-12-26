@@ -1,0 +1,38 @@
+---
+title: Configuration
+description: Two environment variables, both optional
+---
+
+| Variable                     | Purpose                                             | Default                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_TESTING_MCP_DATA_DIR`   | Folder for the database, encryption key and reports | `/data` in the Docker image. For a native binary, the folder it was built in, or the system's application data folder if that no longer exists |
+| `API_TESTING_MCP_SECRET_KEY` | Fernet key that encrypts stored secrets             | Created in `.secret.key` in the data folder                                                                                                    |
+
+## With a native binary
+
+<Variants>
+<Variant of="claude">
+
+```sh
+claude mcp add --scope user api-testing --env API_TESTING_MCP_DATA_DIR="$HOME/.api-testing-mcp" -- /absolute/path/to/api-testing-mcp
+```
+
+</Variant>
+<Variant of="codex">
+
+```sh
+codex mcp add api-testing --env API_TESTING_MCP_DATA_DIR="$HOME/.api-testing-mcp" -- /absolute/path/to/api-testing-mcp
+```
+
+</Variant>
+</Variants>
+
+## With Docker
+
+Add `-e API_TESTING_MCP_SECRET_KEY` before the image name to pass the variable through from your client's environment:
+
+```sh
+docker run -i --rm --pull=never --add-host=host.docker.internal:host-gateway -v api-testing-data:/data -e API_TESTING_MCP_SECRET_KEY api-testing-mcp
+```
+
+The data folder inside the container is always `/data`. To choose where it is kept, change the left side of `-v api-testing-data:/data`.

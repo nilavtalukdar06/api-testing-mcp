@@ -1,0 +1,35 @@
+---
+title: Discovery
+description: How the server learns what your API can do
+---
+
+`discover_api` reads the API's OpenAPI 3.x or Swagger 2.0 document, in JSON or YAML, and stores its endpoints. The generation tools and contract checks need this first.
+
+## Where it looks
+
+It uses the URL you give, or the one saved with the API. Without either, it tries these paths under the base URL, and then at the root of the server:
+
+- `/openapi.json`
+- `/openapi.yaml`
+- `/swagger.json`
+- `/v3/api-docs`
+- `/v2/api-docs`
+- `/swagger/v1/swagger.json`
+- `/api-docs`
+
+These cover the defaults of many frameworks. If the document needs a login, the API's [configured auth](/docs/concepts/authentication) is used. A document can be up to 20 MB.
+
+## Look around
+
+| Tool               | Shows                                                            |
+| ------------------ | ---------------------------------------------------------------- |
+| `list_endpoints`   | All endpoints, filtered by method, tag or text                   |
+| `inspect_endpoint` | One endpoint's parameters, security, content types and responses |
+| `get_api_schema`   | One endpoint's full request and response schemas                 |
+
+## Refresh after a change
+
+`refresh_api_schema` fetches the document again and reports which endpoints were added, removed or changed. Your saved suites stay as they are, so ask the agent to update the tests that the changes affect.
+
+> [!TIP]
+> Better documents make better tests. Limits such as `minimum`, `maxLength` and `enum` each become an edge case, and declared security makes an endpoint eligible for security tests.

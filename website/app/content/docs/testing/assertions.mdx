@@ -1,0 +1,46 @@
+---
+title: Assertions
+description: Check the status, headers, body and speed of a response
+---
+
+An assertion names a field of the response, an operator and an expected value.
+
+```json title="Assertions"
+[
+  { "field": "status", "operator": "in", "expected": [200, 201] },
+  {
+    "field": "headers.content-type",
+    "operator": "contains",
+    "expected": "application/json"
+  },
+  { "field": "body.items[0].id", "operator": "type", "expected": "integer" },
+  { "field": "body.password", "operator": "exists", "expected": false },
+  { "field": "duration_ms", "operator": "less_than", "expected": 500 }
+]
+```
+
+## Fields
+
+| Field            | Checks                                          |
+| ---------------- | ----------------------------------------------- |
+| `status`         | The status code                                 |
+| `headers.<name>` | A header, in any letter case                    |
+| `body.<path>`    | A value in the body, such as `body.items[0].id` |
+| `duration_ms`    | How long the request took                       |
+
+## Operators
+
+| Operator     | Passes when                                                                          |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `equals`     | The value is the same                                                                |
+| `not_equals` | The value is different, or missing                                                   |
+| `in`         | The value is one of a list                                                           |
+| `not_in`     | The value is not in a list, or is missing                                            |
+| `exists`     | The field is there. With `expected: false`, when it is not                           |
+| `type`       | The value is a `string`, `number`, `integer`, `boolean`, `object`, `array` or `null` |
+| `contains`   | Text contains a part, a list contains an item, or an object has a key                |
+| `less_than`  | The number is smaller                                                                |
+
+## Try one on a response
+
+`assert_response` checks assertions on a request you already sent with `execute_request`. That is a quick way to get them right before you save them in a suite.

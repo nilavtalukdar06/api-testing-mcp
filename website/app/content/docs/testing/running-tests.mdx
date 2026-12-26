@@ -1,0 +1,39 @@
+---
+title: Running Tests
+description: Start runs, follow them and look up the results
+---
+
+| Tool                 | Runs                                                       |
+| -------------------- | ---------------------------------------------------------- |
+| `run_test_suite`     | A suite's enabled cases, with setup first and cleanup last |
+| `run_test_case`      | One case, against the active environment                   |
+| `run_test_scenario`  | One multi-step workflow                                    |
+| `rerun_failed_tests` | The cases that failed in an earlier run, as a new run      |
+
+Cases run one after another, not in parallel.
+
+> [!WARNING]
+> Runs send real requests, which may create or delete data. Use a development or staging environment.
+
+## Long runs
+
+These tools wait for up to `wait_seconds`, which is 30 by default and at most 300. If the run is not done by then, it continues in the background. Get its progress with `get_test_results`.
+
+Some clients stop waiting for a tool sooner. In that case, keep the default and check back. See [Codex timeouts](/docs/integrations/codex#timeouts) for one example.
+
+`stop_test_execution` stops a run. A request already sent is allowed to finish, and cleanup cases still run.
+
+## Status of a run
+
+| Status               | Meaning                                          |
+| -------------------- | ------------------------------------------------ |
+| `pending`, `running` | Not finished yet                                 |
+| `completed`          | Every case ran, whether or not they passed       |
+| `failed`             | A setup case failed, or the run itself broke off |
+| `cancelled`          | It was stopped, or the server exited             |
+
+A completed run can still contain failed tests, so look at the counts too. They cover tests, not setup and cleanup cases.
+
+## History
+
+`list_test_executions` lists past runs, newest first. `clear_history` deletes old runs, single requests and report files. It keeps suites, and the runs that baselines are built on.

@@ -1,0 +1,61 @@
+---
+title: Writing Tests
+description: The format of a test case, for when generated ones are not enough
+---
+
+Your agent can write test cases itself and pass them to `save_test_suite` or `add_test_cases`, along with generated ones. A case has one or more steps, and each step sends one request.
+
+```json title="Test case"
+{
+  "api_id": "0b9f…",
+  "name": "An order can be created and read",
+  "test_type": "happy_path",
+  "priority": "high",
+  "steps": [
+    {
+      "name": "Create",
+      "request": {
+        "method": "POST",
+        "url": "/orders",
+        "body": { "product_id": "{{product_id|json}}", "quantity": 2 }
+      },
+      "extract": { "order_id": "body.id" },
+      "assertions": [
+        { "field": "status", "operator": "equals", "expected": 201 }
+      ]
+    },
+    {
+      "name": "Read",
+      "request": { "method": "GET", "url": "/orders/{{order_id}}" },
+      "assertions": [
+        { "field": "status", "operator": "equals", "expected": 200 },
+        { "field": "body.quantity", "operator": "equals", "expected": 2 }
+      ]
+    }
+  ]
+}
+```
+
+## Case fields
+
+| Field         | Values                                | Default  |
+| ------------- | ------------------------------------- | -------- |
+| `test_type`   | `happy_path`, `edge_case`, `security` | Required |
+| `priority`    | `low`, `medium`, `high`, `critical`   | `medium` |
+| `phase`       | `setup`, `test`, `cleanup`            | `test`   |
+| `description` | Any text                              | None     |
+
+## Step fields
+
+| Field        | Purpose                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| `request`    | Method, URL, headers, query parameters and body. The URL is relative to the API's base URL |
+| `extract`    | [Values to keep](/docs/concepts/variables#take-values-from-a-response) for later steps     |
+| `assertions` | [Checks](/docs/testing/assertions) on the response                                         |
+| `timeout_ms` | How long to wait for the response. The default is 30 seconds                               |
+
+Steps run in order. When one fails, the rest of the case is skipped.
+
+## Change saved tests
+
+`update_test_case` changes a saved case. Fields you leave out stay as they are. Pass `is_enabled: false` to skip a case without deleting it. Past results of steps and assertions that you remove are deleted.

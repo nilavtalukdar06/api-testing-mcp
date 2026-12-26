@@ -1,0 +1,63 @@
+---
+title: Authentication
+description: Let requests sign in, without showing the credentials
+---
+
+`configure_auth` sets the authentication of an API's active environment, and replaces any that was there. Credentials are encrypted in the database, and tools do not return them.
+
+## Types
+
+### Bearer token
+
+```json title="configure_auth"
+{ "auth_type": "bearer", "credentials": { "token": "…" } }
+```
+
+Set `prefix` if your API expects a word other than `Bearer`.
+
+### API key
+
+```json title="configure_auth"
+{
+  "auth_type": "api_key",
+  "credentials": { "key": "…", "name": "X-API-Key", "in": "header" }
+}
+```
+
+`name` is `X-API-Key` and `in` is `header` by default. Use `query` to send the key in the URL.
+
+### Basic
+
+```json title="configure_auth"
+{ "auth_type": "basic", "credentials": { "username": "…", "password": "…" } }
+```
+
+### OAuth 2.0
+
+```json title="configure_auth"
+{
+  "auth_type": "oauth2",
+  "credentials": {
+    "token_url": "https://auth.example.com/token",
+    "client_id": "…",
+    "client_secret": "…",
+    "scope": "orders:write"
+  }
+}
+```
+
+This is the client credentials grant. The server fetches the token itself. The client signs in with a Basic header, or in the body if you set `client_auth` to `body`.
+
+Use `auth_type: "none"` to remove the authentication.
+
+## Sign-in pages
+
+The server cannot fill in a sign-in page. Get a token first and use it as a bearer token, or log in from a [setup case](/docs/testing/setup-and-cleanup) if the API has a login endpoint.
+
+## Requests without credentials
+
+Set `use_auth: false` on a request to send it without the configured authentication. Generated security tests do this to check that an endpoint refuses strangers.
+
+## Where credentials go
+
+Stored credentials are sent only to the environment's own server. Requests do not follow redirects, so a response cannot send them elsewhere.

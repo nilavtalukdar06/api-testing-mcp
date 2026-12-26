@@ -1,0 +1,44 @@
+---
+title: APIs & Environments
+description: Where requests go, and which credentials and variables they use
+---
+
+An **API** is a backend you want to test. An **environment** is one place where it runs, such as development or staging. Endpoints, suites and results belong to the API. Base URLs, variables and credentials belong to the environment.
+
+## Register an API
+
+`register_api` takes a unique name and a base URL. A spec URL is optional.
+
+```json title="register_api"
+{
+  "name": "shop",
+  "base_url": "http://host.docker.internal:8000",
+  "spec_url": "http://host.docker.internal:8000/openapi.json"
+}
+```
+
+A base URL cannot contain credentials, a query string or a fragment.
+
+## Add environments
+
+`register_environment` adds one, with optional variables. Those variables are stored encrypted, as secrets. The first environment you register for an API becomes its active one.
+
+Requests, authentication and variables use the **active** environment. Change it with `switch_environment`, or give `run_test_suite` an `environment_id` to use another one for a single run.
+
+## Move an environment
+
+`update_environment` renames an environment or changes its base URL. If the new URL is on another server and the environment holds secrets, the tool needs `keep_secrets`:
+
+- `true` keeps the stored credentials and secret variables, and sends them to the new server.
+- `false` deletes them.
+
+This stops an agent from sending your credentials somewhere new without a decision. It should ask you.
+
+## Remove
+
+Removing is permanent:
+
+| Tool                 | Also deletes                                                          |
+| -------------------- | --------------------------------------------------------------------- |
+| `delete_environment` | Its variables, auth, test executions and the baselines made from them |
+| `unregister_api`     | Its environments, specs, test suites and execution history            |

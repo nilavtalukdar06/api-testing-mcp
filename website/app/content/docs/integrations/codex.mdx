@@ -1,0 +1,64 @@
+---
+title: Codex
+description: Install the plugin, or add the MCP server yourself
+---
+
+Use **one** of the two methods below.
+
+## As a plugin
+
+The plugin configures the server for you. It runs the Docker image, so [build that](/docs/installation#build) first. In the cloned folder:
+
+```sh
+codex plugin marketplace add ./
+codex plugin add api-testing@api-testing-mcp
+```
+
+These commands were checked with Codex CLI 0.170.0. If your version has no `plugin add` command, install the plugin from the plugin directory in the desktop app.
+
+To remove it:
+
+```sh
+codex plugin remove api-testing@api-testing-mcp
+codex plugin marketplace remove api-testing-mcp
+```
+
+## As an MCP server
+
+<Variants>
+<Variant of="docker">
+
+```sh
+codex mcp add api-testing -- docker run -i --rm --pull=never --add-host=host.docker.internal:host-gateway -v api-testing-data:/data api-testing-mcp
+```
+
+</Variant>
+<Variant of="native">
+
+```sh
+codex mcp add api-testing -- /absolute/path/to/api-testing-mcp
+```
+
+</Variant>
+</Variants>
+
+Check the result with `codex mcp list`, or `/mcp` in the Codex terminal. Remove it with `codex mcp remove api-testing`.
+
+## Timeouts
+
+Codex gives a server 10 seconds to start and a tool 60 seconds to finish, unless you set other values. You can raise both in the configuration file:
+
+```toml title="~/.codex/config.toml" {9-10}
+[mcp_servers.api-testing]
+command = "docker"
+args = [
+  "run", "-i", "--rm", "--pull=never",
+  "--add-host=host.docker.internal:host-gateway",
+  "-v", "api-testing-data:/data",
+  "api-testing-mcp",
+]
+startup_timeout_sec = 60
+tool_timeout_sec = 330
+```
+
+Test runs return after 30 seconds by default and continue in the background, so the default is usually enough. Raise `tool_timeout_sec` if you ask for a longer `wait_seconds`, which can be up to 300.

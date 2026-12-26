@@ -1,0 +1,58 @@
+---
+title: Variables
+description: Reuse values, and pass them from one step to the next
+---
+
+`{{name}}` in a URL, header or body is replaced by an environment variable, or by a value taken from an earlier step.
+
+```json title="Request" {3-4}
+{
+  "method": "GET",
+  "url": "/orders/{{order_id}}",
+  "headers": { "X-Tenant": "{{tenant}}" }
+}
+```
+
+If a variable is not set, nothing is sent. The step fails with "Unknown variable", and [failure analysis](/docs/analysis/failures) reports it as `missing_variable`.
+
+## Keep the type
+
+A replaced value is text. Add `|json` when it is the whole value and should keep its type, such as a number or a boolean:
+
+```json title="Body"
+{
+  "product_id": "{{product_id|json}}",
+  "note": "Order for {{customer}}"
+}
+```
+
+If `product_id` is `42`, the API receives the number `42`, not the text `"42"`.
+
+## Set variables
+
+`set_request_variables` stores values on the active environment. They are treated as secret unless you pass `secret: false`, which suits plain IDs that you want to see in results. `delete_request_variable` removes one.
+
+## Take values from a response
+
+In a test, a step's `extract` field maps variable names to places in the response. Later steps can use them.
+
+```json title="Step"
+{
+  "name": "Create an order",
+  "request": { "method": "POST", "url": "/orders", "body": { "quantity": 1 } },
+  "extract": { "order_id": "body.id" }
+}
+```
+
+For a single request, `extract_response_variables` does the same and saves the values on the environment.
+
+### Expressions
+
+| Expression              | Value                        |
+| ----------------------- | ---------------------------- |
+| `body.data.items[0].id` | A field of a JSON body       |
+| `headers.location`      | A header, in any letter case |
+| `cookies.session`       | A cookie                     |
+| `status`                | The status code              |
+
+A name that contains dots goes in brackets and quotes, as in `body["user.name"]`.

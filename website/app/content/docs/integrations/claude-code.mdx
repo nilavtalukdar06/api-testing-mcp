@@ -1,0 +1,91 @@
+---
+title: Claude Code
+description: Install the plugin, or add the MCP server yourself
+---
+
+Use **one** of the two methods below. Using both registers the same server twice.
+
+## As a plugin
+
+The plugin configures the server for you. It runs the Docker image, so [build that](/docs/installation#build) first.
+
+Inside Claude Code, started in the cloned folder:
+
+```text title="Claude Code"
+/plugin marketplace add ./
+/plugin install api-testing@api-testing-mcp
+```
+
+Or from a terminal:
+
+```sh
+claude plugin marketplace add ./
+claude plugin install api-testing@api-testing-mcp
+```
+
+From another folder, give the path of the clone in place of `./`. Restart Claude Code, or run `/reload-plugins`, then check the connection with `/mcp`.
+
+To remove it:
+
+```sh
+claude plugin uninstall api-testing@api-testing-mcp
+claude plugin marketplace remove api-testing-mcp
+```
+
+## As an MCP server
+
+<Variants>
+<Variant of="docker">
+
+```sh
+claude mcp add --scope user api-testing -- docker run -i --rm --pull=never --add-host=host.docker.internal:host-gateway -v api-testing-data:/data api-testing-mcp
+```
+
+</Variant>
+<Variant of="native">
+
+```sh
+claude mcp add --scope user api-testing -- /absolute/path/to/api-testing-mcp
+```
+
+</Variant>
+</Variants>
+
+`--scope user` makes the server available in all your projects. Leave it out to add it to the current project for yourself only.
+
+Check the result with `claude mcp list`, and remove it with `claude mcp remove api-testing`.
+
+## Share it with a team
+
+To offer the server to everyone who works on a repository, commit a `.mcp.json` file at its root. Claude Code asks each person to approve it. Each person also needs to build the image.
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "api-testing": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--pull=never",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "api-testing-data:/data",
+        "api-testing-mcp"
+      ]
+    }
+  }
+}
+```
+
+## Permissions
+
+Claude Code asks before it calls a tool. To allow tools in advance, add them to `permissions.allow` in your settings. Their names depend on how you installed the server:
+
+| Installed as | Tool name                                        |
+| ------------ | ------------------------------------------------ |
+| Plugin       | `mcp__plugin_api-testing_api-testing__list_apis` |
+| MCP server   | `mcp__api-testing__list_apis`                    |
+
+Allow read-only tools first. The [tools page](/tools) marks what each one can do. Tools that send requests can change data in your API.

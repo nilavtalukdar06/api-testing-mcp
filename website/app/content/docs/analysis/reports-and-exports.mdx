@@ -1,0 +1,31 @@
+---
+title: Reports & Exports
+description: Take results to your team, your CI and Postman
+---
+
+| Tool                        | Makes                                | Formats                   |
+| --------------------------- | ------------------------------------ | ------------------------- |
+| `generate_test_report`      | A report of a run, to read           | Markdown, JUnit XML, JSON |
+| `export_test_results`       | All data of a run, to process        | JSON, JUnit XML           |
+| `export_postman_collection` | A suite as a collection              | Postman v2.1              |
+| `get_test_summary`          | Counts, pass rate and response times | In the tool's result      |
+
+Files are written to the `reports` folder in the [data folder](/docs/operations/data-and-backups), and their content is also returned to the agent. Long content is shortened there, but the file is always complete.
+
+## Reports
+
+A report includes regressions if `detect_regressions` was run for that execution first.
+
+## CI
+
+JUnit XML is understood by most CI systems. The server itself has no schedule and no command line for running suites, so a run is always started by an agent. For runs without an agent, export the suite to Postman.
+
+## Postman
+
+The exported collection includes your assertions as Postman tests. **Secrets are never exported.** They become empty variables, which the result lists so that you can fill them in.
+
+You can run the collection in Postman, or from a terminal with [Newman](https://github.com/postmanlabs/newman):
+
+```sh
+newman run orders-1a2b3c4d.postman_collection.json
+```

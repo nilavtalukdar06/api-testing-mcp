@@ -1,0 +1,44 @@
+---
+title: Setup & Cleanup
+description: Create the data your tests need, and remove it afterwards
+---
+
+A test case has a `phase`: `test` (the default), `setup` or `cleanup`.
+
+```json title="A setup case"
+{
+  "api_id": "0b9f…",
+  "name": "Log in",
+  "test_type": "happy_path",
+  "phase": "setup",
+  "steps": [
+    {
+      "name": "Log in",
+      "request": {
+        "method": "POST",
+        "url": "/login",
+        "body": { "email": "{{email}}", "password": "{{password}}" },
+        "use_auth": false
+      },
+      "extract": { "access_token": "body.access_token" }
+    }
+  ]
+}
+```
+
+## Setup
+
+Setup cases run first. Every test can use the values they extract, such as a token or the ID of a new record. **If one fails, no tests run.**
+
+A setup case that logs in needs `use_auth: false` if the environment's auth uses the token it fetches.
+
+## Tests
+
+Tests do not see each other's values. That way, one test cannot break another by accident. Put shared values in a setup case.
+
+## Cleanup
+
+Cleanup cases run last, even after a failure or a stop. They can use all extracted values.
+
+> [!WARNING]
+> If the server exits during a run, cleanup does not happen. The run is marked as cancelled the next time a server starts with no other one open. A container is removed when its client disconnects, so let runs finish first.

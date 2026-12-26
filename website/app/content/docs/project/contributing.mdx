@@ -1,0 +1,63 @@
+---
+title: Contributing
+description: Work on the server and this site
+---
+
+Issues and pull requests are welcome. Please open an issue before a large change.
+
+## Development
+
+```sh
+cargo test
+cargo test --test e2e
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+```
+
+The end-to-end tests start the server against local mock APIs, each with a temporary data folder. If [Newman](https://github.com/postmanlabs/newman) is on the `PATH`, an exported Postman collection is run too.
+
+## Layout
+
+```text title="Repository"
+src/
+  tools/            MCP tools, one module per area
+  services/         The logic behind them
+  schemas/          Inputs and results
+  models.rs         Database tables
+  db.rs             The database and its upgrades
+migrations/         Database changes
+tests/e2e/          End-to-end tests, one module per area
+tests/data/         The agreed list of tools and database schema
+plugins/            The Claude Code and Codex plugin
+.claude-plugin/     Claude Code marketplace
+.agents/plugins/    Codex marketplace
+website/            This site
+```
+
+## Changing tools
+
+After changing a tool on purpose, update the agreed list and review the difference:
+
+```sh
+UPDATE_TOOLS=1 cargo test --test e2e tools_are
+```
+
+The [tool reference](/tools) on this site is built from the same list.
+
+## Changing the database
+
+Add an SQL file to `migrations/`, list it in `MIGRATIONS` in `src/db.rs`, and update `src/models.rs` and `tests/data/schema.sql`.
+
+## Working on the site
+
+```sh
+cd website
+npm install
+npm run dev
+```
+
+Pages are MDX files in `website/app/content/docs`. The sidebar is in `website/app/lib/nav.ts`.
+
+## License
+
+No license has been chosen yet. Until one is added, the usual copyright rules apply and others may not reuse or redistribute this code.

@@ -1,0 +1,34 @@
+---
+title: Zed
+description: Add the server to Zed's agent
+---
+
+[Build the Docker image](/docs/installation#build) first.
+
+## Configuration
+
+Zed calls MCP servers context servers. Add this to your settings file, or use **Add Local Server** under Settings, AI, MCP Servers:
+
+```json title="settings.json"
+{
+  "context_servers": {
+    "api-testing": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--pull=never",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "api-testing-data:/data",
+        "api-testing-mcp"
+      ]
+    }
+  }
+}
+```
+
+For a native binary, set `command` to its absolute path and leave `args` out.
+
+See [Zed's MCP documentation](https://zed.dev/docs/ai/mcp) for tool permissions.
