@@ -1,0 +1,106 @@
+---
+title: Features
+description: Everything the server can do, and where to read more
+---
+
+API Testing MCP covers the whole life of an API test: finding the endpoints, writing the tests, running them, explaining what failed and noticing when something changes. Your agent uses these features through [tools](/tools), so you ask for them in plain words.
+
+## Discover your API
+
+The server reads an OpenAPI 3.x or Swagger 2.0 document, in JSON or YAML, and stores its endpoints and schemas.
+
+- **Finds the document** in the places where common frameworks publish it, or at a URL you give
+- **Searches endpoints** by method, tag or text, and shows their full schemas
+- **Reports what changed** when it reads the document again: endpoints added, removed or changed
+
+Read more in [Discovery](/docs/concepts/discovery).
+
+## Work with several environments
+
+Each API can have several environments, such as development and staging. Each one has its own base URL, variables and credentials. You can switch the active one, or use another for a single run.
+
+Read more in [APIs & Environments](/docs/concepts/environments).
+
+## Sign in to your API
+
+Requests can use a bearer token, an API key, basic authentication or OAuth 2.0 client credentials. For an API with a login endpoint, a setup case can log in and share the token with every test.
+
+Read more in [Authentication](/docs/concepts/authentication).
+
+## Send single requests
+
+Your agent can send one request, or several at once, without a saved test. It can then check the response against the API's document, a JSON Schema, assertions or another response.
+
+Read more in [Validation](/docs/analysis/validation).
+
+## Generate tests
+
+Test cases are built from the schemas in the API's document. Generating sends nothing and saves nothing, so you can review the cases first.
+
+| Type       | What it tests                                                                         |
+| ---------- | ------------------------------------------------------------------------------------- |
+| Happy path | Valid requests that should succeed                                                    |
+| Edge cases | Missing fields, wrong types, invalid formats, malformed JSON, and values at a limit   |
+| Security   | Missing, invalid or expired credentials, other users' resources, and extra fields     |
+| Workflows  | Several steps in a row, such as create, read and delete, with IDs passed between them |
+
+A coverage report shows which endpoints have no tests, and which types are missing. Read more in [Generating Tests](/docs/testing/generating-tests).
+
+## Write your own tests
+
+Your agent can also write cases itself and save them next to generated ones. A case can have several steps, each with its own request and checks.
+
+- **[Variables](/docs/concepts/variables)** reuse values, and carry them from one response to the next request
+- **[Assertions](/docs/testing/assertions)** check the status, headers, body and speed of a response
+- **[Setup and cleanup](/docs/testing/setup-and-cleanup)** create the data that tests need, and remove it afterwards
+
+Read more in [Writing Tests](/docs/testing/writing-tests).
+
+## Run tests
+
+Run a whole suite, one case, a workflow, or only the cases that failed last time. Long runs continue in the background, and can be followed or stopped. Every request, response and assertion is kept in the history.
+
+Read more in [Running Tests](/docs/testing/running-tests).
+
+## Explain failures
+
+Failures are grouped by probable cause. Likely bugs in the API, such as a server error or accepted invalid input, are kept apart from problems in the test setup, such as an expired token or a missing variable. Each group comes with a severity and a next step.
+
+Read more in [Failure Analysis](/docs/analysis/failures).
+
+## Find regressions
+
+Save a good run as a baseline, then compare later runs with it. The server reports changed statuses, changed response structures, and cases that used to pass. New IDs and times are not reported, because they change in every run.
+
+Read more in [Regressions](/docs/analysis/regressions).
+
+## Share the results
+
+| Format       | Use it for                                                    |
+| ------------ | ------------------------------------------------------------- |
+| Markdown     | A report to read                                              |
+| JUnit XML    | CI systems                                                    |
+| JSON         | Your own scripts                                              |
+| Postman v2.1 | Running the suite without an agent, in Postman or with Newman |
+
+Read more in [Reports & Exports](/docs/analysis/reports-and-exports).
+
+## Keep secrets safe
+
+Credentials and secret variables are encrypted in the database, not returned by tools, and masked in stored results. They are sent only to the environment's own server, and never exported.
+
+Read more in [Security](/docs/operations/security).
+
+## Run locally, with your client
+
+The server is one program with an embedded database. There is no account, no hosted service and no open port. It works with [Claude Code](/docs/integrations/claude-code) and [Codex](/docs/integrations/codex) through plugins, and with [other MCP clients](/docs/integrations/other-clients) that can start a local server.
+
+## What it does not do
+
+There is no support for GraphQL, load testing, file uploads or scheduled runs. See [Limits](/docs/operations/limits) for the full list.
+
+## Next steps
+
+- [Install the server](/docs/installation)
+- [Try it in seven prompts](/docs/quick-start)
+- [Follow the full guide](/docs/guide)

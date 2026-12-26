@@ -17,6 +17,8 @@ export type Metadata = {
   heading: string;
 };
 
+export type PageMetadata = Omit<Metadata, "heading"> & { headings: string[] };
+
 export type Section = { metadata: Metadata; blocks: string[] };
 
 const BLOCK_END = "\u001e";
@@ -70,6 +72,34 @@ export function parsePage(slug: string, source: string): Section[] {
   parser.parse(content).children.forEach(visit);
 
   return sections.filter((section) => section.blocks.length > 0);
+}
+
+export function pageDocument(sections: Section[]): Document<PageMetadata> {
+  const { slug, title, description } = sections[0]!.metadata;
+  const headings = sections.map(({ metadata }) => metadata.heading);
+  const body = sections.map(({ metadata: { heading, url }, blocks }) =>
+    [heading && `## ${heading}\nURL: ${url}`, ...blocks]
+      .filter(Boolean)
+      .join("\n\n"),
+  );
+  return new Document({
+    pageContent: [`# ${title}`, description, ...body].join("\n\n"),
+    metadata: {
+      slug,
+      url: `/docs/${slug}`,
+      title,
+      description,
+      headings: headings.filter(Boolean),
+    },
+  });
+}
+
+export function pageOutline({
+  title,
+  description,
+  headings,
+}: PageMetadata): string {
+  return [title, description, ...headings].join("\n");
 }
 
 export async function chunkSections(

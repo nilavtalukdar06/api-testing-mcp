@@ -1,0 +1,209 @@
+---
+title: Guide
+description: Test an API from start to finish, and keep it tested as it changes
+---
+
+This guide tests a small shop API that has products, orders and a login. It explains the choices along the way. For the shortest route, see the [Quick Start](/docs/quick-start).
+
+## Before you start
+
+You need:
+
+- The server, [installed](/docs/installation) and connected to your agent
+- An API that is running in development, with an OpenAPI or Swagger document
+- A test account, if the API needs a login
+
+> [!WARNING]
+> Tests send real requests, which can create, change and delete data. Use a development or staging environment, never production.
+
+The examples use `http://host.docker.internal:8000`, which is port 8000 on your computer as seen from Docker. With a native binary, use `http://localhost:8000`.
+
+## 1. Register the API
+
+```text title="Prompt"
+Register my API at http://host.docker.internal:8000 as "shop",
+with a development environment.
+```
+
+The environment holds the base URL, variables and credentials. Add another one, such as staging, when you need it. The first one you register is the active one, which requests use by default. See [APIs & Environments](/docs/concepts/environments).
+
+## 2. Discover its endpoints
+
+```text title="Prompt"
+Discover the endpoints of shop and list them by tag.
+```
+
+Check that the list looks complete, because tests are generated from it. If the document is not found, give its URL:
+
+```text title="Prompt"
+Discover shop from http://host.docker.internal:8000/docs/openapi.json.
+```
+
+## 3. Sign in
+
+Choose the way that fits your API:
+
+| Your API uses                 | What to do                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| No login                      | Skip this step                                                                |
+| A token or key that lasts     | Ask the agent to configure it as a bearer token or API key                    |
+| OAuth 2.0 client credentials  | Give the token URL, client ID and secret. The server fetches the token itself |
+| A login endpoint              | Log in from a setup case, as in [step 6](#6-prepare-and-clean-up-data)        |
+| A sign-in page in the browser | Sign in yourself, then use the token as a bearer token                        |
+
+```text title="Prompt"
+Use this bearer token for shop: …
+```
+
+The server encrypts the token and masks it in results, but your agent sees what you type in the chat. Use a test account, not your own. See [Authentication](/docs/concepts/authentication).
+
+## 4. Send one request first
+
+```text title="Prompt"
+Send GET /products to shop, and check the response against
+the API's document.
+```
+
+This shows that the address and credentials work before you run many tests. It uses `execute_request` and `validate_api_contract`. If it fails:
+
+- **No connection**: see [Reaching your API](/docs/operations/troubleshooting#reaching-your-api)
+- **401 or 403**: check the credentials from step 3
+- **The document and the response disagree**: decide which one is wrong, and fix that first
+
+## 5. Generate and save tests
+
+Start with one part of the API, so that you can review the result:
+
+```text title="Prompt"
+Generate happy path, edge case and security tests for the orders
+endpoints. Show me the list before you save anything.
+```
+
+Generating sends nothing. Read the list, ask for changes, and then save it:
+
+```text title="Prompt"
+Save them as a suite called "orders". Which values do you need from me?
+```
+
+Some cases need a value that the document cannot supply, such as `{{product_id}}`. You can set it yourself, or create the record in the next step.
+
+```text title="Prompt"
+Set product_id to 42 for shop. It is not a secret.
+```
+
+To test several endpoints together, ask for a workflow:
+
+```text title="Prompt"
+Generate a workflow test: create an order, get it, then delete it.
+Add it to the orders suite.
+```
+
+Check which endpoints the workflow uses, because they are matched by keywords. See [Generating Tests](/docs/testing/generating-tests).
+
+## 6. Prepare and clean up data
+
+Tests that depend on existing records break when those records change. A setup case can create what the tests need, and a cleanup case can remove it:
+
+```text title="Prompt"
+Add a setup case to the orders suite that logs in with {{email}} and
+{{password}} and creates a product. Keep the token as access_token and
+the product ID as product_id. Add a cleanup case that deletes the product.
+```
+
+- Setup runs first. If it fails, no tests run.
+- Every test can use the values that setup keeps, but tests do not see each other's values.
+- Cleanup runs last, even when tests fail.
+
+If you do not need a login, leave that part out. If you do, set `email` and `password` as variables, which are secret by default. Then let every request use the token from setup:
+
+```text title="Prompt"
+Configure bearer auth for shop with the token {{access_token}}, and send
+the login request in setup without auth.
+```
+
+See [Setup & Cleanup](/docs/testing/setup-and-cleanup).
+
+## 7. Run the suite
+
+```text title="Prompt"
+Run the orders suite and explain any failures.
+```
+
+A long run continues in the background, and the agent checks on it. A run with the status `completed` can still contain failed tests, so look at the counts too. See [Running Tests](/docs/testing/running-tests).
+
+## 8. Work through the failures
+
+The analysis separates two kinds of failure. Fix the test setup first, because one wrong setting can make many tests fail.
+
+| The analysis says                                 | What to do                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------- |
+| `missing_variable`, `authentication`, `not_found` | Correct the variables, credentials or URL                                  |
+| `rejected_request`                                | Correct the test data. The API may have a rule that is not in its document |
+| `server_error`, `validation_gap`, `security_gap`  | Look at the API's code. This is probably a bug                             |
+| `response_mismatch`, `unexpected_status`          | Decide whether the API or the test's expectation is wrong                  |
+
+```text title="Prompt"
+Show me the full request and response of the first failure.
+```
+
+After a fix, run only what failed:
+
+```text title="Prompt"
+Run the failed tests again.
+```
+
+> [!TIP]
+> Do not let the agent change an assertion only to make a test pass. Ask it to say why the new expectation is right.
+
+See [Failure Analysis](/docs/analysis/failures) for every cause.
+
+## 9. Fill the gaps
+
+```text title="Prompt"
+Which endpoints of shop have no tests, and which types are missing?
+```
+
+Repeat steps 5 to 8 for the parts that matter most.
+
+## 10. Save a baseline
+
+When you are happy with a run of the whole suite, keep it:
+
+```text title="Prompt"
+Save the last full run of orders as a baseline called "before v2".
+```
+
+A baseline keeps only the cases that passed, so fix the failures first.
+
+## 11. Check every change
+
+After you change the API's code:
+
+```text title="Prompt"
+Run the orders suite and compare it with the baseline "before v2".
+```
+
+If you changed endpoints or schemas, update the tests as well:
+
+```text title="Prompt"
+Refresh the schema of shop, tell me what changed, and suggest
+updates to the orders suite.
+```
+
+Not every difference is a bug. If a change was intended, save a new baseline. See [Regressions](/docs/analysis/regressions).
+
+## 12. Share the results
+
+```text title="Prompt"
+Write a Markdown report of the last run, and export the orders suite
+to Postman.
+```
+
+An agent has to start every run on the server. To run the tests in CI without one, use the exported collection with [Newman](/docs/analysis/reports-and-exports#postman). Under Docker, files are written inside the volume, so [copy them out](/docs/operations/data-and-backups#back-up-a-docker-volume).
+
+## Next steps
+
+- [See all the features](/docs/features)
+- [Write test cases by hand](/docs/testing/writing-tests)
+- [Know the limits](/docs/operations/limits)
+- [Solve a problem](/docs/operations/troubleshooting)

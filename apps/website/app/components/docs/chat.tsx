@@ -32,6 +32,7 @@ import { Button } from "~/components/ui/button";
 import { chatApi } from "~/lib/chat";
 
 const suggestions = [
+  "What can it do?",
   "How do I install the server?",
   "How do I test an endpoint that needs a login?",
   "How do I find regressions between two runs?",
@@ -74,7 +75,8 @@ function Answer({
 }) {
   const text = message.parts
     .map((part) => (part.type === "text" ? part.text : ""))
-    .join("");
+    .filter(Boolean)
+    .join("\n\n");
   const sources = message.parts.filter((part) => part.type === "source-url");
   if (!text) return streaming ? <Shimmer>Writing an answer…</Shimmer> : null;
 

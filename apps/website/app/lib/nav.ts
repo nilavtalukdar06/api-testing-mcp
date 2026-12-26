@@ -9,9 +9,11 @@ export const docGroups: DocGroup[] = [
     icon: "play",
     pages: [
       { slug: "introduction", title: "Introduction", icon: "book" },
+      { slug: "features", title: "Features", icon: "check" },
       { slug: "how-it-works", title: "How It Works", icon: "flow" },
       { slug: "installation", title: "Installation", icon: "download" },
       { slug: "quick-start", title: "Quick Start", icon: "lightning" },
+      { slug: "guide", title: "Guide", icon: "bookmark" },
     ],
   },
   {

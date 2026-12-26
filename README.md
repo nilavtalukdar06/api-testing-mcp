@@ -561,8 +561,9 @@ types without it.
 #### Indexing the documentation
 
 A script splits the pages in `apps/website/app/content/docs` into chunks, creates
-embeddings with OpenAI's `text-embedding-3-small`, and stores them in
-[Qdrant](https://qdrant.tech). It needs Node.js 22.18 or newer. In `apps/api`:
+embeddings with OpenAI's `text-embedding-3-small`, and stores the chunks and the
+whole pages in [Qdrant](https://qdrant.tech). It needs Node.js 22.18 or newer. In
+`apps/api`:
 
 ```sh
 cp .env.example .env   # then fill in the keys
@@ -577,24 +578,38 @@ bun run ingest:docs
 | `QDRANT_API_KEY` | Only if your Qdrant server asks for one |
 | `QDRANT_COLLECTION` | Defaults to `api-testing-docs` |
 
-Pages are split at their headings. [Chonkie](https://github.com/chonkie-inc/chonkiejs)
-then splits longer sections where the meaning changes, and
-[LangChain](https://js.langchain.com) creates the embeddings and stores them. Code
-blocks and tables stay whole. Run the script again after changing the pages: it
-replaces the chunks that changed and removes old ones. The tool reference is not
-included.
+Pages are split at their headings.
+[Chonkie](https://github.com/chonkie-inc/chonkiejs) then splits longer sections
+where the meaning changes, and [LangChain](https://js.langchain.com) creates the
+embeddings and stores them. Code blocks and tables stay whole. Run the script
+again after changing the pages: it replaces what changed and removes what is gone.
+The tool reference is not included.
 
-Each point in Qdrant holds the text in `content`, and the page's `title`,
-`description`, `heading`, `slug` and `url` in `metadata`. The collection must use
-1536-dimension vectors. The script creates it if it does not exist. The script is
-not part of the deployed API.
+There are two kinds of points, told apart by `metadata.source`. Chunks
+(`website-docs`) are small, so that a search is precise. Pages
+(`website-docs-pages`) hold a whole page, for the model to read, and are found by
+their title, description and headings. The text is in `content`, and the page's
+`title`, `description`, `slug` and `url` are in `metadata`. The collection must
+use 1536-dimension vectors. The script creates it if it does not exist. The script
+is not part of the deployed API.
 
 #### Documentation chatbot
 
-The **Ask AI** button on the documentation site opens a chatbot. The site sends the
-question to `POST /chat`, which finds the closest passages in Qdrant and streams an
-answer from Grok with links to its sources. It uses the
-[AI SDK](https://ai-sdk.dev) and [AI Elements](https://elements.ai-sdk.dev).
+The **Ask AI** button on the documentation site opens a chatbot. The site sends
+the question to `POST /chat`, which streams an answer from Grok with links to its
+sources. It uses the [AI SDK](https://ai-sdk.dev) and
+[AI Elements](https://elements.ai-sdk.dev).
+
+For each question, the model gets:
+
+- A list of every page with its description and headings, and the whole
+  introduction, so that it can answer broad questions
+- Up to five whole pages that match best. A follow-up question is searched both
+  alone and together with the question before it
+- A tool to open other pages from the list, which it can use twice before it has
+  to answer
+
+To set it up:
 
 1. [Index the documentation](#indexing-the-documentation), so that there is
    something to search.
@@ -612,16 +627,23 @@ When you deploy, set these variables:
 
 Without `VITE_API_URL`, the built site has no **Ask AI** button.
 
-Any website or script can call `/chat`, and each question costs you money. Before you publish it, add a rate limit for `/chat`
-in Vercel's firewall and a spending limit in the xAI and OpenAI consoles.
+Any website or script can call `/chat`, and each question costs you money: usually
+6,000 to 8,000 input tokens, and more when the model opens other pages. Before you
+publish it, add a rate limit for `/chat` in Vercel's firewall and a spending limit
+in the xAI and OpenAI consoles.
 
-The model is set in `apps/api/src/index.ts`, and its instructions and limits in
+The model is set in `apps/api/src/index.ts`, its instructions and the choice of
+pages in `apps/api/src/context.ts`, and the request limits in
 `apps/api/src/chat.ts`. A question can have up to 2,000 characters, and the model
 sees the last 9 messages. The chatbot only knows the indexed pages, so index them
-again after changing them. For the parameters of a tool, it links to the tool
-reference.
+again after changing them. The API keeps them in memory for five minutes. Index
+the documentation before you deploy a new version of the API. For the parameters
+of a tool, it links to the tool reference.
 
-Questions go to OpenAI, to find the passages, and to xAI, with the recent messages,
+The introduction is part of every question. If you rename that page, change
+`OVERVIEW` in `apps/api/src/context.ts`.
+
+Questions go to OpenAI, to find the pages, and to xAI, with the recent messages,
 to write the answer. The API does not save conversations, and asks xAI not to store
 them.
 
@@ -629,6 +651,7 @@ them.
 | --- | --- |
 | There is no **Ask AI** button | Set `VITE_API_URL` and build the site again |
 | "The question could not be answered" | Check that the API is running, then read its log. A missing or wrong key is the usual cause |
+| The API's log says "No pages in" and the collection's name | Index the documentation, with the same `QDRANT_COLLECTION` as the API |
 | Answers say the documentation does not cover something it does | Index the documentation again |
 
 ### Changing tools or the database

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { chunkSections, parsePage } from "../scripts/lib/chunk";
+import { chunkSections, pageDocument, parsePage } from "../scripts/lib/chunk";
 
 const page = (body: string) =>
   parsePage("guide", `---\ntitle: Guide\ndescription: How to\n---\n\n${body}`);
@@ -44,4 +44,23 @@ test("a section splits where its topic changes", async () => {
     ["Guide", ...cats].join("\n\n"),
     ["Guide", ...dogs].join("\n\n"),
   ]);
+});
+
+test("a page keeps its text, with a link for each section", () => {
+  const { pageContent, metadata } = pageDocument(
+    page("Intro.\n\n## Set up\n\nOne.\n\n### Again\n\nTwo."),
+  );
+  expect(metadata.url).toBe("/docs/guide");
+  expect(metadata.headings).toEqual(["Set up", "Set up > Again"]);
+  expect(pageContent).toBe(
+    [
+      "# Guide",
+      "How to",
+      "Intro.",
+      "## Set up\nURL: /docs/guide#set-up",
+      "One.",
+      "## Set up > Again\nURL: /docs/guide#again",
+      "Two.",
+    ].join("\n\n"),
+  );
 });

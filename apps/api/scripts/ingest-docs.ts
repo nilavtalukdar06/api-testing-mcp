@@ -5,11 +5,17 @@ import { OpenAIEmbeddings } from "@langchain/openai";
 import { QdrantVectorStore } from "@langchain/qdrant";
 import { QdrantClient } from "@qdrant/js-client-rest";
 import { v5 as uuid } from "uuid";
-import { chunkSections, parsePage } from "./lib/chunk.ts";
+import {
+  chunkSections,
+  pageDocument,
+  pageOutline,
+  parsePage,
+} from "./lib/chunk.ts";
 
 const DOCS = join(import.meta.dirname, "../../website/app/content/docs");
 const MODEL = "text-embedding-3-small";
 const SOURCE = "website-docs";
+const PAGE_SOURCE = "website-docs-pages";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -17,7 +23,7 @@ function required(name: string): string {
   return value;
 }
 
-async function readSections() {
+async function readPages() {
   const files = (await Array.fromAsync(glob("**/*.mdx", { cwd: DOCS }))).sort();
   if (!files.length) throw new Error(`No pages found in ${DOCS}`);
   const pages = await Promise.all(
@@ -27,7 +33,7 @@ async function readSections() {
     }),
   );
   console.log(`Read ${files.length} pages`);
-  return pages.flat();
+  return pages.filter((sections) => sections.length > 0);
 }
 
 async function main() {
@@ -46,7 +52,7 @@ async function main() {
     collectionConfig: { vectors: { size: 1536, distance: "Cosine" } },
   });
 
-  const sections = await readSections();
+  const pages = await readPages();
   await store.ensureCollection();
   await store.client.createPayloadIndex(store.collectionName, {
     field_name: "metadata.source",
@@ -54,7 +60,7 @@ async function main() {
     wait: true,
   });
 
-  const chunks = await chunkSections(sections, (texts) =>
+  const chunks = await chunkSections(pages.flat(), (texts) =>
     embeddings.embedDocuments(texts),
   );
   const documents = chunks.map(
@@ -67,14 +73,31 @@ async function main() {
   );
   console.log(`Split them into ${documents.length} chunks`);
 
+  const pageDocuments = pages.map((sections) => {
+    const { pageContent, metadata } = pageDocument(sections);
+    return new Document({
+      id: uuid(`${PAGE_SOURCE}:${metadata.url}`, uuid.URL),
+      pageContent,
+      metadata: { ...metadata, source: PAGE_SOURCE, model: MODEL },
+    });
+  });
+  const outlines = await embeddings.embedDocuments(
+    pages.map((sections) => pageOutline(pageDocument(sections).metadata)),
+  );
+
   await store.addDocuments(documents);
+  await store.addVectors(outlines, pageDocuments);
   await store.delete({
     filter: {
-      must: [{ key: "metadata.source", match: { value: SOURCE } }],
-      must_not: [{ has_id: documents.map((document) => document.id) }],
+      must: [{ key: "metadata.source", match: { any: [SOURCE, PAGE_SOURCE] } }],
+      must_not: [
+        { has_id: [...documents, ...pageDocuments].map(({ id }) => id) },
+      ],
     },
   });
-  console.log(`Stored ${documents.length} chunks in ${store.collectionName}`);
+  console.log(
+    `Stored ${documents.length} chunks and ${pageDocuments.length} pages in ${store.collectionName}`,
+  );
 }
 
 main().catch((error: unknown) => {
