@@ -471,7 +471,8 @@ Issues and pull requests are welcome. Please open an issue before a large change
 ### Development
 
 The repository is a monorepo: a Cargo workspace for the server and an npm
-workspace for the documentation site. Run all commands from the repository root.
+workspace for the documentation site. Run their commands from the repository
+root. The API in `apps/api` is a separate Bun project.
 
 ```sh
 cargo test
@@ -498,6 +499,7 @@ apps/server/        The MCP server (Rust)
   tests/e2e/        End-to-end tests, one module per area
   tests/data/       The agreed list of tools and database schema
 apps/website/       The documentation site
+apps/api/           An HTTP API (Hono and Bun), deployed to Vercel
 plugins/            The Claude Code and Codex plugin
 .claude-plugin/     Claude Code marketplace
 .agents/plugins/    Codex marketplace
@@ -521,6 +523,36 @@ npm run format
 Pages are MDX files in `apps/website/app/content/docs`. The site reads the tool
 list and the version number from `apps/server`, so it needs the whole repository
 to build.
+
+### Working on the API
+
+`apps/api` is a [Hono](https://hono.dev) app in TypeScript. It needs
+[Bun](https://bun.sh) 1.4 or newer, and has its own `bun.lock`, separate from the
+npm workspace. The MCP server does not use it, and you do not need it to test
+your APIs.
+
+| Route | Response |
+| --- | --- |
+| `GET /` | The service name |
+| `GET /health` | `{"status":"ok"}` |
+
+Routes are in `apps/api/src/index.ts`. There is no authentication or CORS setup.
+
+```sh
+cd apps/api
+bun install
+bun run dev         # http://localhost:3000
+bun run test
+bun run typecheck
+```
+
+To deploy it, import the repository in Vercel and set the **Root Directory** to
+`apps/api`. The first deployment goes to production. `apps/api/vercel.json`
+selects Vercel's Bun runtime, which is in beta. Remove `bunVersion` to use
+Node.js instead.
+
+Keep `typeRoots` in `apps/api/tsconfig.json`. Vercel's build cannot find Bun's
+types without it.
 
 ### Changing tools or the database
 

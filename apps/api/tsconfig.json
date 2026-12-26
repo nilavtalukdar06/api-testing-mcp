@@ -1,0 +1,15 @@
+{
+  "include": ["src", "tests"],
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["bun"],
+    "typeRoots": ["./node_modules/@types"],
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true
+  }
+}
