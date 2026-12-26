@@ -1,4 +1,4 @@
-import { xai } from "@ai-sdk/xai";
+import { openai } from "@ai-sdk/openai";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
@@ -21,7 +21,10 @@ app.get("/", (c) => c.json({ name: "api-testing-mcp" }));
 
 app.get("/health", (c) => c.json({ status: "ok" }));
 
-app.route("/chat", chatRoute({ model: xai("grok-4.7"), docs: qdrantDocs }));
+app.route(
+  "/chat",
+  chatRoute({ model: openai("gpt-6.1-terra"), docs: qdrantDocs }),
+);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 

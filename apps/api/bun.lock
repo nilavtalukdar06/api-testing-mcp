@@ -6,7 +6,6 @@
       "name": "api",
       "dependencies": {
         "@ai-sdk/openai": "^4.0.144",
-        "@ai-sdk/xai": "^5.0.70",
         "@qdrant/js-client-rest": "^1.21.0",
         "ai": "^7.1.20",
         "hono": "^5.0.6",
@@ -39,8 +38,6 @@
     "@ai-sdk/provider": ["@ai-sdk/provider@4.0.43", "", { "dependencies": { "json-schema": "^0.4.0" } }, "sha512-DjOYOdZ3dzi5aexmgNpea2TXVOCFqgnfpMmOovSzo8QOXwVLHI4PiG6Xm6YPL283bcPzJ/lfv1QTtdD0HnzTmg=="],
 
     "@ai-sdk/provider-utils": ["@ai-sdk/provider-utils@5.0.99", "", { "dependencies": { "@ai-sdk/provider": "4.0.43", "@standard-schema/spec": "^1.1.0", "@workflow/serde": "4.1.0", "eventsource-parser": "^3.1.1" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-ipq+05Rc8X9CrtCHGBi/t9HUs6BQpW7rlAKp9ddCuJufNufdcbO7adsywg/FUswF0mzap+sGDrdls1K0PoYMlg=="],
-
-    "@ai-sdk/xai": ["@ai-sdk/xai@5.0.70", "", { "dependencies": { "@ai-sdk/provider": "4.0.43", "@ai-sdk/provider-utils": "5.0.99" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-d1dIpkwehWCsEoE9iPeJpMKuo6VHFkBoSUAYDqSOSh7q0kGYs4hBle3YtZZSsZcJ6Y2BSiwhJrB7crE5TnL5GA=="],
 
     "@cfworker/json-schema": ["@cfworker/json-schema@4.2.0", "", {}, "sha512-k6JlpjyFdPKZt9C1FjL2DXIh8ntcPIaPOjlhjv/XvqF5usnJAFaHw3yXB8WOTO9OIjaw40S6Uzfhx7E0ILHzsw=="],
 

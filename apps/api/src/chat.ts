@@ -1,4 +1,4 @@
-import type { XaiLanguageModelResponsesOptions } from "@ai-sdk/xai";
+import type { OpenAILanguageModelResponsesOptions } from "@ai-sdk/openai";
 import {
   createUIMessageStreamResponse,
   isStepCount,
@@ -132,10 +132,10 @@ export function chatRoute({
       maxOutputTokens: 4000,
       abortSignal,
       providerOptions: {
-        xai: {
+        openai: {
           reasoningEffort: "low",
           store: false,
-        } satisfies XaiLanguageModelResponsesOptions,
+        } satisfies OpenAILanguageModelResponsesOptions,
       },
     });
     return createUIMessageStreamResponse({

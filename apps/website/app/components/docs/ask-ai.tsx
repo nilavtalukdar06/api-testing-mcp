@@ -29,7 +29,8 @@ export function AskAi() {
         <SheetHeader className="border-b pr-12">
           <SheetTitle>Ask the docs</SheetTitle>
           <SheetDescription>
-            Answers come from Grok and can be wrong. Do not share secrets.
+            Answers come from an OpenAI model and can be wrong. Do not share
+            secrets.
           </SheetDescription>
         </SheetHeader>
         <Suspense fallback={<Spinner className="m-auto" />}>

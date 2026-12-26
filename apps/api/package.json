@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.144",
-    "@ai-sdk/xai": "^5.0.70",
     "@qdrant/js-client-rest": "^1.21.0",
     "ai": "^7.1.20",
     "hono": "^5.0.6",
